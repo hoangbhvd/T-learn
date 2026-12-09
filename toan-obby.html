@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Toán Obby – Toán 3 Quyển 1</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:"Trebuchet MS",system-ui,sans-serif;background:linear-gradient(#2b3a67,#161c36);color:#fff;min-height:100vh}
+#app{max-width:900px;margin:0 auto;padding:14px}
+h2{margin:10px 0 14px;font-size:22px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.logo{font-weight:900;font-size:28px;letter-spacing:1px;color:#ffd600;text-shadow:3px 3px 0 #b71c1c}
+.logo small{display:block;font-size:12px;color:#fff;text-shadow:none;letter-spacing:0;font-weight:600}
+.chip{background:#0d1330;border:3px solid #fff;border-radius:8px;padding:5px 10px;font-weight:800;margin-left:6px;display:inline-block}
+button{font-family:inherit;cursor:pointer}
+.btn{background:#ffd600;color:#222;border:3px solid #222;border-radius:8px;padding:10px 16px;font-size:17px;font-weight:900;box-shadow:0 5px 0 #b28f00;margin:4px}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 #b28f00}
+.btn.alt{background:#4fc3f7;box-shadow:0 5px 0 #0277bd}
+.btn.red{background:#ef5350;color:#fff;box-shadow:0 5px 0 #b71c1c}
+.btn:disabled{opacity:.5}
+.worlds{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
+.card{border:4px solid #fff;border-radius:12px;padding:14px;color:#fff;box-shadow:0 6px 0 rgba(0,0,0,.4);cursor:pointer}
+.card:hover{transform:translateY(-3px)}
+.card h3{margin:0 0 4px;font-size:20px;text-shadow:2px 2px 0 rgba(0,0,0,.4)}
+.card .st{font-size:26px;letter-spacing:2px;color:#ffd600;text-shadow:2px 2px 0 rgba(0,0,0,.5)}
+.card small{display:block;opacity:.95}
+.row{margin-top:18px;display:flex;flex-wrap:wrap}
+.hud{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px;flex-wrap:wrap}
+.dots span{display:inline-block;width:18px;height:18px;border:3px solid #fff;border-radius:4px;margin-right:4px;background:#0d1330}
+.dots span.d{background:#66bb6a}.dots span.c{background:#ffd600}
+canvas{width:100%;border:4px solid #fff;border-radius:10px;background:#000;display:block}
+#panel{background:#fff;color:#222;border:4px solid #222;border-radius:10px;padding:14px;margin-top:10px}
+.qrow{display:flex;gap:10px;align-items:flex-start}
+.qtext{font-size:21px;font-weight:800;line-height:1.4;flex:1}
+.spk{background:#e3f2fd;border:3px solid #222;border-radius:8px;font-size:20px;padding:4px 10px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.opt{background:#4fc3f7;border:3px solid #222;border-radius:10px;font-size:22px;font-weight:900;padding:14px 8px;box-shadow:0 5px 0 #0277bd;color:#222}
+.opt:active{transform:translateY(4px);box-shadow:0 1px 0 #0277bd}
+.opt.bad{background:#cfd8dc;box-shadow:none;text-decoration:line-through;color:#78909c}
+.opt.ok{background:#66bb6a;box-shadow:0 5px 0 #2e7d32}
+.foot{display:flex;gap:10px;align-items:center;margin-top:12px;flex-wrap:wrap}
+.hintb{background:#fff59d;border:3px solid #222;border-radius:8px;font-weight:800;padding:6px 12px}
+.fb{font-weight:700;color:#37474f;flex:1;min-width:200px;line-height:1.4}
+.overlay{position:fixed;inset:0;background:rgba(5,8,25,.85);display:flex;align-items:center;justify-content:center;z-index:20;padding:16px}
+.modal{background:#fff;color:#222;border:5px solid #ffd600;border-radius:14px;padding:22px;max-width:460px;text-align:center}
+.modal h1{margin:0 0 8px;font-size:30px}
+.big{font-size:44px;color:#ffb300;letter-spacing:4px}
+.toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:#ffd600;color:#222;border:4px solid #222;border-radius:10px;padding:10px 18px;font-weight:900;z-index:30}
+.panelw{background:#fff;color:#222;border:4px solid #222;border-radius:10px;padding:14px;margin-bottom:12px}
+.panelw h3{margin:0 0 8px}
+.skins,.badges{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.sk{border:3px solid #222;border-radius:10px;padding:10px;text-align:center;font-weight:800;background:#eceff1}
+.sk.on{background:#c8e6c9;border-color:#2e7d32}
+.sk.lock{opacity:.45}
+.bar{display:inline-block;background:#4fc3f7;width:28px;border:2px solid #222;vertical-align:bottom}
+table{width:100%;border-collapse:collapse}td,th{padding:5px 6px;border-bottom:1px solid #ddd;text-align:left}
+select,input{font-size:16px;padding:6px;border:2px solid #222;border-radius:6px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+/* ============ NGÂN HÀNG CÂU HỎI (Toán 3 – Quyển 1) ============
+   lv1-2 = cổng chướng ngại, lv3 = câu đánh Boss. p = trang trong sách.
+   Đáp án do Claude tự giải – bố mẹ nên kiểm tra lại trước khi cho bé học. */
+const WORLDS=[
+{name:'Thế giới 1',title:'Số và cấu tạo số',src:'Quyển 1 · Bài 1',sky:['#6ec6ff','#e1f5fe'],top:'#4caf50',dirt:'#8d6e63',card:'linear-gradient(135deg,#43a047,#1b5e20)',
+ boss:{name:'Vua Chữ Số',c:'#e53935'},qs:[
+{id:'1a',lv:1,p:7,q:'678 = 600 + 70 + ?',o:['6','7','8','78'],a:'8',h:['Số 678 có 6 trăm, 7 chục và mấy đơn vị?'],e:'678 = 6×100 + 7×10 + 8'},
+{id:'1b',lv:1,p:8,q:'Số liền trước của 500 là số nào?',o:['501','499','490','400'],a:'499',h:['Liền trước nghĩa là kém 1 đơn vị.'],e:'500 − 1 = 499'},
+{id:'1c',lv:1,p:5,q:'Chọn dấu thích hợp:  3×100 + 9×10 + 8  ☐  397',o:['>','<','='],a:'>',h:['Tính vế trái trước: 300 + 90 + 8 = ?'],e:'300 + 90 + 8 = 398, mà 398 > 397.'},
+{id:'1d',lv:2,p:4,q:'Cho ba chữ số 4; 5; 6. Viết được bao nhiêu số có ba chữ số (các chữ số được lặp lại)?',o:['6','9','18','27'],a:'27',h:['Hàng trăm có mấy cách chọn? Hàng chục? Hàng đơn vị?','Mỗi hàng đều có 3 cách chọn, rồi nhân lại.'],e:'3 × 3 × 3 = 27 số.'},
+{id:'1e',lv:2,p:6,q:'Điền chữ số lớn nhất vào dấu *:   285 > 28*',o:['3','4','5','9'],a:'4',h:['Hai chữ số đầu giống nhau (28). So sánh hàng đơn vị: 5 > *','Vậy * phải nhỏ hơn 5.'],e:'* nhỏ hơn 5 nên lớn nhất là 4 (285 > 284).'},
+{id:'1f',lv:2,p:7,q:'Có bao nhiêu số tròn chục y thỏa mãn 445 < y < 510?',o:['5','6','7','8'],a:'6',h:['Số tròn chục đầu tiên sau 445 là 450.','Liệt kê 450; 460; … cho đến 500.'],e:'450; 460; 470; 480; 490; 500 → có 6 số.'},
+{id:'1g',lv:2,p:5,q:'Số lớn nhất có hai chữ số mà tổng các chữ số bằng 15 là số nào?',o:['69','78','87','96'],a:'96',h:['Muốn số lớn nhất thì chữ số hàng chục phải lớn nhất.','Hàng chục là 9 thì hàng đơn vị là bao nhiêu?'],e:'9 + 6 = 15 và 96 là số lớn nhất.'},
+{id:'1h',lv:3,p:8,q:'Số có ba chữ số KHÁC NHAU, lớn hơn 454 và nhỏ hơn 457 là số nào?',o:['455','456','457','460'],a:'456',h:['Chỉ có 455 và 456 nằm giữa 454 và 457.','Kiểm tra xem ba chữ số có khác nhau không.'],e:'455 có hai chữ số 5 giống nhau; 456 thì khác nhau → 456.'},
+{id:'1i',lv:3,p:5,q:'Có bao nhiêu số có hai chữ số mà tổng các chữ số bằng 14?',o:['4','5','6','7'],a:'5',h:['Chữ số hàng chục ít nhất là 5 (vì 14 − 9 = 5).','Liệt kê: 59; 68; …'],e:'59; 68; 77; 86; 95 → 5 số.'},
+{id:'1j',lv:3,p:6,q:'Cho ba chữ số 3; 5; 7. Viết được bao nhiêu số có ba chữ số KHÁC NHAU?',o:['3','6','9','27'],a:'6',h:['Hàng trăm có 3 cách chọn. Hàng chục còn mấy cách? Hàng đơn vị còn mấy cách?'],e:'3 × 2 × 1 = 6 số: 357; 375; 537; 573; 735; 753.'},
+{id:'1k',lv:3,p:8,q:'Số lớn nhất có ba chữ số khác nhau mà tổng các chữ số bằng 11 là số nào?',o:['902','911','920','830'],a:'920',h:['Hàng trăm lớn nhất là 9. Hai chữ số còn lại cộng bằng 2.','Hai chữ số khác nhau cộng 2 là 2 và 0. Xếp sao cho số lớn nhất.'],e:'9 + 2 + 0 = 11, xếp lớn nhất được 920.'},
+{id:'1l',lv:3,p:8,q:'m là số chẵn lớn nhất có hai chữ số khác nhau, n là số lẻ lớn nhất có hai chữ số khác nhau. m − n = ?',o:['0','1','2','10'],a:'1',h:['Chẵn lớn nhất có hai chữ số khác nhau là 98. Lẻ lớn nhất có hai chữ số khác nhau là số nào?'],e:'m = 98, n = 97 (vì 99 có hai chữ số giống nhau) → 98 − 97 = 1.'}]},
+{name:'Thế giới 2',title:'Phép chia hết, chia có dư',src:'Quyển 1 · Bài 6',sky:['#ff9a5a','#ffe0b2'],top:'#d4a74a',dirt:'#8d5a3b',card:'linear-gradient(135deg,#fb8c00,#bf360c)',
+ boss:{name:'Chúa Số Dư',c:'#8e24aa'},qs:[
+{id:'2a',lv:1,p:43,q:'23 : 5 = ?',o:['4 dư 3','3 dư 4','5 dư 3','4 dư 5'],a:'4 dư 3',h:['5 × 4 = 20. Lấy 23 − 20 = ?'],e:'23 = 5 × 4 + 3.'},
+{id:'2b',lv:1,p:43,q:'34 : 6 = ?',o:['5 dư 2','5 dư 4','6 dư 2','4 dư 10'],a:'5 dư 4',h:['6 × 5 = 30','34 − 30 = ?'],e:'34 = 6 × 5 + 4.'},
+{id:'2c',lv:1,p:43,q:'Trong phép chia có dư, số chia là 5. Số dư lớn nhất có thể là?',o:['3','4','5','6'],a:'4',h:['Số dư luôn nhỏ hơn số chia.'],e:'Số dư nhỏ hơn 5 nên lớn nhất là 4.'},
+{id:'2d',lv:2,p:41,q:'Tìm x:  38 : x = 5 (dư 3)',o:['6','7','8','35'],a:'7',h:['Số chia = (Số bị chia − số dư) : thương','(38 − 3) : 5 = ?'],e:'x = (38 − 3) : 5 = 7.'},
+{id:'2e',lv:2,p:41,q:'Tìm x:  x : 7 = 5 (dư 6)',o:['35','41','42','29'],a:'41',h:['Số bị chia = số chia × thương + số dư'],e:'x = 5 × 7 + 6 = 41.'},
+{id:'2f',lv:2,p:43,q:'Tìm x:  x : 6 = 3 (dư 2)',o:['18','20','12','24'],a:'20',h:['Số bị chia = số chia × thương + số dư'],e:'x = 3 × 6 + 2 = 20.'},
+{id:'2g',lv:2,p:43,q:'Tìm x:  48 : x = 5 (dư 3)',o:['8','9','10','45'],a:'9',h:['Số chia = (Số bị chia − số dư) : thương','(48 − 3) : 5 = ?'],e:'x = (48 − 3) : 5 = 9.'},
+{id:'2h',lv:3,p:41,q:'Trong một phép chia có dư, số dư lớn nhất là 3 và thương bằng 6. Số bị chia là?',o:['21','24','27','18'],a:'27',h:['Số dư lớn nhất nhỏ hơn số chia 1 đơn vị → số chia là 3 + 1 = ?','Số bị chia = 6 × số chia + 3'],e:'Số chia 4; số bị chia = 6 × 4 + 3 = 27.'},
+{id:'2i',lv:3,p:43,q:'Trong một phép chia có dư, số dư lớn nhất là 6 và thương bằng 7. Số bị chia là?',o:['49','55','56','42'],a:'55',h:['Số chia lớn hơn số dư lớn nhất 1 đơn vị.','Số bị chia = 7 × số chia + 6'],e:'Số chia 7; số bị chia = 7 × 7 + 6 = 55.'},
+{id:'2j',lv:3,p:45,q:'Cửa hàng có 35m vải, mỗi bộ quần áo hết 3m. May được nhiều nhất mấy bộ và còn thừa mấy mét vải?',o:['10 bộ, thừa 5m','11 bộ, thừa 2m','12 bộ, thừa 1m','11 bộ, thừa 3m'],a:'11 bộ, thừa 2m',h:['Làm phép chia 35 : 3.'],e:'35 : 3 = 11 dư 2.'},
+{id:'2k',lv:3,p:45,q:'Có 30 du khách, mỗi taxi chở được 4 người. Cần ít nhất bao nhiêu taxi?',o:['7','8','9','10'],a:'8',h:['30 : 4 = 7 dư 2','Còn 2 người nữa, cần thêm 1 xe.'],e:'7 xe chở 28 người, còn 2 người cần thêm 1 xe → 8 xe.'},
+{id:'2l',lv:3,p:45,q:'Chia dầu vào mỗi thùng 6 lít thì được 6 thùng và dư 5 lít. Nếu chia vào mỗi thùng 5 lít thì được mấy thùng và dư mấy lít?',o:['7 thùng, dư 1 lít','8 thùng, dư 1 lít','8 thùng, dư 2 lít','9 thùng, dư 1 lít'],a:'8 thùng, dư 1 lít',h:['Số lít dầu = 6 × 6 + 5 = ?','Rồi lấy số đó chia cho 5.'],e:'Có 41 lít; 41 : 5 = 8 dư 1.'}]},
+{name:'Thế giới 3',title:'Tính nhanh, tìm x, bài toán lời văn',src:'Quyển 1 · Nhiều bài',sky:['#283593','#7986cb'],top:'#7e57c2',dirt:'#4527a0',card:'linear-gradient(135deg,#5e35b1,#1a237e)',
+ boss:{name:'Ma Vương Lời Văn',c:'#00897b'},qs:[
+{id:'3a',lv:1,p:67,q:'9 − 8 + 7 − 6 + 5 − 4 + 3 − 2 + 1 − 0 = ?',o:['0','5','9','45'],a:'5',h:['Nhóm từng cặp: (9 − 8) + (7 − 6) + …','Mỗi cặp bằng mấy?'],e:'(9−8)+(7−6)+(5−4)+(3−2)+(1−0) = 1+1+1+1+1 = 5.'},
+{id:'3b',lv:1,p:23,q:'13 + 28 + 35 + 12 + 47 + 65 = ?',o:['190','200','210','180'],a:'200',h:['Ghép cặp cho tròn chục: 13 + 47, 28 + 12, 35 + 65.'],e:'60 + 40 + 100 = 200.'},
+{id:'3c',lv:2,p:23,q:'486 − 98 + 12 = ?',o:['400','376','396','500'],a:'400',h:['Thử cộng 486 + 12 trước cho tròn.'],e:'(486 + 12) − 98 = 498 − 98 = 400.'},
+{id:'3d',lv:2,p:67,q:'815 − 23 − 77 + 185 = ?',o:['900','1000','800','1100'],a:'900',h:['Ghép 815 + 185 và 23 + 77.'],e:'(815 + 185) − (23 + 77) = 1000 − 100 = 900.'},
+{id:'3e',lv:2,p:51,q:'Lan có 18 con tem, gấp 3 lần số tem của Thắm. Lan có nhiều hơn Thắm bao nhiêu con tem?',o:['6','12','15','54'],a:'12',h:['Thắm có: 18 : 3 = ? con tem.'],e:'Thắm có 6 con; 18 − 6 = 12 con.'},
+{id:'3f',lv:2,p:67,q:'Tìm x:  x + (149 − 63) × 5 = 467',o:['37','43','86','430'],a:'37',h:['Tính trong ngoặc trước: 149 − 63 = 86','Nhân: 86 × 5 = 430. Rồi tìm x.'],e:'x = 467 − 430 = 37.'},
+{id:'3g',lv:2,p:67,q:'Tìm x:  x − 98 : 7 = 236 + 119',o:['341','355','369','383'],a:'369',h:['98 : 7 = 14 và 236 + 119 = 355','x − 14 = 355'],e:'x = 355 + 14 = 369.'},
+{id:'3h',lv:3,p:51,q:'Nhóm 1 thu được 72 chai nhựa, nhóm 2 thu được gấp 3 lần nhóm 1. Cả hai nhóm thu được bao nhiêu chai?',o:['216','288','144','75'],a:'288',h:['Nhóm 2: 72 × 3 = ?','Rồi cộng cả hai nhóm.'],e:'Nhóm 2 có 216 chai; 216 + 72 = 288 chai.'},
+{id:'3i',lv:3,p:51,q:'Thùng dầu thứ nhất có 46 lít. Nếu thùng thứ hai thêm 16 lít thì gấp đôi thùng thứ nhất. Thùng thứ hai có bao nhiêu lít?',o:['92','76','62','108'],a:'76',h:['Gấp đôi thùng 1: 46 × 2 = 92.','92 lít là số lít SAU khi đã thêm 16 lít.'],e:'92 − 16 = 76 lít.'},
+{id:'3j',lv:3,p:23,q:'Một hình tam giác có chu vi 84cm. Hai cạnh dài 22cm và 3dm. Cạnh còn lại dài bao nhiêu cm?',o:['32','29','62','52'],a:'32',h:['Đổi 3dm = 30cm.','Cạnh còn lại = chu vi − tổng hai cạnh.'],e:'84 − (22 + 30) = 32cm.'},
+{id:'3k',lv:3,p:36,q:'Chia 72 viên bi thành ba phần: phần 1 bằng 1/4 số bi, phần 2 bằng 1/3 số bi. Phần 3 có bao nhiêu viên?',o:['18','24','30','42'],a:'30',h:['Phần 1: 72 : 4 = 18. Phần 2: 72 : 3 = ?','Phần 3 = 72 − phần 1 − phần 2.'],e:'72 − 18 − 24 = 30 viên.'},
+{id:'3l',lv:3,p:35,q:'Tùng có số bánh bằng 1/2 số bánh của Nam. Nếu Nam cho Tùng 10 cái thì hai bạn bằng nhau. Nam có bao nhiêu cái bánh?',o:['20','30','40','50'],a:'40',h:['Nam cho đi 10, Tùng nhận 10 thì bằng nhau. Vậy ban đầu Nam hơn Tùng bao nhiêu? (10 + 10)','Nam gấp đôi Tùng, nên số bánh hơn đó chính là số bánh của Tùng.'],e:'Nam hơn Tùng 20 cái = số bánh của Tùng → Tùng 20, Nam 40.'}]}
+];
+const QMAP={};WORLDS.forEach((w,i)=>w.qs.forEach(q=>{q.w=i;QMAP[q.id]=q}));
+const SKINS=[{n:'Tí Noob',h:'#f4d03f',t:'#1e88e5',l:'#66bb6a',c:0},{n:'Ninja',h:'#f5cba7',t:'#212121',l:'#37474f',c:60},{n:'Siêu nhân hồng',h:'#f5cba7',t:'#ec407a',l:'#ab47bc',c:80},{n:'Hiệp sĩ vàng',h:'#f4d03f',t:'#ffc107',l:'#8d6e63',c:120},{n:'Rồng lửa',h:'#a5d6a7',t:'#e53935',l:'#4e342e',c:200}];
+const BADGES=[
+{id:'b1',n:'Chạy đầu tiên',i:'🏃',t:'Trả lời câu hỏi đầu tiên',f:d=>Object.keys(d.stats).length>=1},
+{id:'b2',n:'Hạ Boss',i:'👑',t:'Đánh bại 1 Boss',f:d=>Object.keys(d.boss).length>=1},
+{id:'b3',n:'Thợ săn quái vật',i:'🗡️',t:'Diệt 5 quái vật trong hang',f:d=>d.slain>=5},
+{id:'b4',n:'Chăm chỉ',i:'🔥',t:'Học 3 ngày liền',f:d=>d.streak.n>=3},
+{id:'b5',n:'Ba sao',i:'⭐',t:'Được 3 sao ở một thế giới',f:d=>Object.values(d.stars).some(s=>s>=3)},
+{id:'b6',n:'Đại gia xu',i:'💰',t:'Kiếm tổng 200 xu',f:d=>d.earned>=200}];
+
+/* ============ LƯU TRỮ ============ */
+const KEY='toanobby_v1';
+const def=()=>({coins:0,earned:0,slain:0,stars:{},boss:{},skin:0,owned:[0],cave:[],stats:{},days:{},bonus:{},streak:{last:'',n:0},badges:[],limit:0});
+let D;try{D=Object.assign(def(),JSON.parse(localStorage[KEY]||'{}'))}catch(e){D=def()}
+const save=()=>{localStorage[KEY]=JSON.stringify(D)};
+const today=()=>new Date().toISOString().slice(0,10);
+(function(){const t=today();if(D.streak.last!==t){const y=new Date(Date.now()-864e5).toISOString().slice(0,10);D.streak.n=D.streak.last===y?D.streak.n+1:1;D.streak.last=t;save()}})();
+
+/* ============ TIỆN ÍCH ============ */
+const $=s=>document.querySelector(s),app=$('#app');
+const rand=n=>Math.floor(Math.random()*n);
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=rand(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const lerp=(a,b,u)=>a+(b-a)*u;
+function addCoins(n){D.coins+=n;D.earned+=n;checkBadges()}
+function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2600)}
+function checkBadges(){BADGES.forEach(b=>{if(!D.badges.includes(b.id)&&b.f(D)){D.badges.push(b.id);toast('🏅 Huy hiệu mới: '+b.n+'!');sfx('win')}});save()}
+let AC;function tone(f,d,type='square',v=.06,w=0){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.value=v;o.connect(g);g.connect(AC.destination);const t=AC.currentTime+w;o.start(t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.stop(t+d)}catch(e){}}
+function sfx(k){if(k==='ok'){tone(660,.12);tone(880,.18,'square',.06,.1)}else if(k==='bad'){tone(220,.25,'sawtooth');tone(150,.35,'sawtooth',.06,.2)}else if(k==='hit'){tone(120,.2,'square',.08)}else if(k==='win'){[523,659,784,1047].forEach((f,i)=>tone(f,.2,'square',.06,i*.12))}else if(k==='jump'){tone(400,.15,'triangle');tone(700,.2,'triangle',.06,.1)}}
+function speak(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace(/×/g,' nhân ').replace(/:/g,' chia ').replace(/−/g,' trừ ').replace(/\+/g,' cộng ').replace(/=/g,' bằng ').replace(/☐/g,' ô trống ').replace(/>/g,' lớn hơn ').replace(/</g,' bé hơn ').replace(/\*/g,' dấu sao '));u.lang='vi-VN';speechSynthesis.speak(u)}catch(e){}}
+const stars=n=>'★'.repeat(n)+'☆'.repeat(3-n);
+const secToday=()=>D.days[today()]||0;
+function parentGate(msg){const a=6+rand(4),b=6+rand(4);return parseInt(prompt((msg||'Khu vực dành cho bố mẹ')+'\nCâu hỏi kiểm tra: '+a+' × '+b+' = ?'))===a*b}
+
+/* ============ ĐIỀU HƯỚNG ============ */
+let cur='home',raf=0,run=null,S=null,st=null,busy=false,cv,cx;
+function go(n,a){cancelAnimationFrame(raf);speechSynthesis&&speechSynthesis.cancel();cur=n;busy=false;window.scrollTo(0,0);({home,play:startWorld,cave,shop,parent})[n](a);checkLimit()}
+function overlay(html){const o=document.createElement('div');o.className='overlay';o.innerHTML='<div class="modal">'+html+'</div>';document.body.appendChild(o);return o}
+function checkLimit(){const lim=D.limit&&D.limit+(D.bonus[today()]||0);if(lim&&['play','cave'].includes(cur)&&secToday()>=lim*60&&!$('#lock')){const o=overlay('<h1>🌙 Nghỉ thôi Tí ơi!</h1><p>Hôm nay Tí đã học đủ rồi. Hẹn gặp lại ngày mai nhé!</p><button class="btn" id="lh">Về nhà</button><button class="btn alt" id="lm">Bố mẹ: thêm 10 phút</button>');o.id='lock';$('#lh').onclick=()=>{o.remove();go('home')};$('#lm').onclick=()=>{if(parentGate('Mở khóa thêm 10 phút')){D.bonus[today()]=(D.bonus[today()]||0)+10;save();o.remove()}}}}
+let tick=0;setInterval(()=>{if(document.visibilityState==='visible'&&['play','cave'].includes(cur)){D.days[today()]=secToday()+1;if(++tick%10===0){save();checkLimit()}}},1000);
+
+/* ============ MÀN HÌNH CHÍNH ============ */
+function home(){
+ app.innerHTML=`<div class="top"><div class="logo">TOÁN OBBY<small>Toán 3 · Quyển 1 – Chạy, nhảy, đánh Boss bằng Toán!</small></div><div><span class="chip">🔥 ${D.streak.n} ngày</span><span class="chip">🪙 ${D.coins}</span></div></div>
+ <h2>Chào Tí! Chọn thế giới để chạy nào 🏃</h2>
+ <div class="worlds">${WORLDS.map((w,i)=>`<div class="card" style="background:${w.card}" data-w="${i}"><h3>${w.name}</h3><div><b>${w.title}</b></div><small>${w.src}</small><div class="st">${stars(D.stars['w'+i]||0)}</div><small>${D.boss['w'+i]?'👑 Đã hạ '+w.boss.name:'⚔️ Boss: '+w.boss.name}</small></div>`).join('')}</div>
+ <div class="row"><button class="btn red" id="bc">👾 Hang quái vật (${D.cave.length})</button><button class="btn alt" id="bs">🛍️ Cửa hàng & huy hiệu</button><button class="btn" id="bp">👨‍👩‍👦 Góc bố mẹ</button></div>`;
+ document.querySelectorAll('.card').forEach(c=>c.onclick=()=>{sfx('jump');go('play',+c.dataset.w)});
+ $('#bc').onclick=()=>go('cave');$('#bs').onclick=()=>go('shop');$('#bp').onclick=()=>{if(parentGate())go('parent')};
+}
+
+/* ============ KHUNG CÂU HỎI DÙNG CHUNG ============ */
+function showQ(q,cb){
+ st={q,wrong:[],hints:0,opts:shuffle(q.o.slice()),cb,done:false};
+ $('#panel').innerHTML=`<div class="qrow"><div class="qtext">${q.q}</div><button class="spk" id="spk" title="Đọc to">🔊</button></div>
+ <div class="opts">${st.opts.map((x,i)=>`<button class="opt" data-i="${i}">${x}</button>`).join('')}</div>
+ <div class="foot"><button class="hintb" id="hb">💡 Gợi ý</button><div class="fb" id="fb">Chọn đáp án đúng để mở cổng!</div></div>`;
+ $('#spk').onclick=()=>speak(q.q);
+ $('#hb').onclick=showHint;
+ document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>pick(+b.dataset.i,b));
+}
+function showHint(){if(!st||st.done)return;const q=st.q;if(st.hints<q.h.length){$('#fb').innerHTML='💡 '+q.h.slice(0,st.hints+1).map((h,i)=>'<div>Gợi ý '+(i+1)+': '+h+'</div>').join('');st.hints++}if(st.hints>=q.h.length)$('#hb').disabled=true}
+function record(q,first){const s=D.stats[q.id]=D.stats[q.id]||{ok:0,bad:0};first?s.ok++:s.bad++;save()}
+function toCave(q){if(!D.cave.includes(q.id))D.cave.push(q.id);save()}
+function pick(i,btn){
+ if(busy||!st||st.done)return;const q=st.q,v=st.opts[i];
+ if(v===q.a){st.done=true;busy=true;btn.classList.add('ok');sfx('ok');
+  const first=st.wrong.length===0;
+  $('#fb').innerHTML='✅ <b>Đúng rồi!</b> '+q.e;
+  st.cb.right({first,hints:st.hints,wrong:st.wrong.length})
+ }else{st.wrong.push(v);btn.classList.add('bad');btn.disabled=true;sfx('bad');
+  st.cb.wrong({n:st.wrong.length})}
+}
+function reveal(){document.querySelectorAll('.opt').forEach(b=>{if(st.opts[+b.dataset.i]===st.q.a)b.classList.add('ok')})}
+
+/* ============ OBBY + BOSS ============ */
+const PW=130,STEP=260,GY=190;
+const platX=i=>40+i*STEP;
+function rest(i){return i===run.N?platX(i)+30:platX(i)+PW-50}
+function startWorld(wi){
+ const W=WORLDS[wi];
+ const gates=W.qs.filter(q=>q.lv<3);const g1=shuffle(gates.filter(q=>q.lv===1)),g2=shuffle(gates.filter(q=>q.lv===2));
+ run={wi,W,gates:g1.concat(g2),bq:shuffle(W.qs.filter(q=>q.lv===3)),i:0,N:0,wrongs:0,hearts:3,hp:5,phase:'gate',coins:0};
+ run.N=run.gates.length;
+ app.innerHTML=`<div class="hud"><button class="btn" id="bk" style="padding:6px 12px">⬅ Thoát</button><div><b>${W.name}: ${W.title}</b></div><div class="dots" id="dots"></div><div><span class="chip" id="hh"></span><span class="chip" id="cc"></span></div></div>
+ <canvas id="cv" width="800" height="260"></canvas><div id="panel"></div>`;
+ $('#bk').onclick=()=>{if(confirm('Thoát khỏi thế giới này? (Tiến độ lượt này sẽ mất)'))go('home')};
+ cv=$('#cv');cx=cv.getContext('2d');
+ S={x:rest(0),y:GY,rot:0,cam:0,anim:null,fadeI:-1,fade:0,proj:null,flash:0,blink:0,hit:0,intro:performance.now()};
+ hud();raf=requestAnimationFrame(loop);askGate();
+}
+function hud(){
+ const dots=[];for(let k=0;k<run.N;k++)dots.push(`<span class="${k<run.i?'d':k===run.i&&run.phase==='gate'?'c':''}"></span>`);
+ dots.push(`<span style="border-color:#e53935" class="${run.phase==='boss'?'c':''}"></span>`);
+ $('#dots').innerHTML=dots.join('');
+ $('#hh').textContent=run.phase==='boss'?'❤️'.repeat(run.hearts)+'🖤'.repeat(3-run.hearts):'🪙 +'+run.coins;
+ $('#cc').textContent='🪙 '+D.coins;
+}
+function anim(dur,upd,done){S.anim={t0:performance.now(),dur,upd,done}}
+function askGate(){
+ const q=run.gates[run.i];busy=false;hud();
+ showQ(q,{
+  right(info){
+   const c=info.first?(info.hints?6:10):3;addCoins(c);run.coins+=c;record(q,info.first);if(!info.first){run.wrongs+=0}
+   if(info.hints&&info.first){}
+   hud();const from=rest(run.i),to=rest(run.i+1),i=run.i;sfx('jump');S.fadeI=i;
+   setTimeout(()=>anim(850,u=>{S.x=lerp(from,to,u);S.y=GY-Math.sin(Math.PI*u)*85;S.fade=u},()=>{S.y=GY;S.fadeI=-1;run.i++;if(run.i>=run.N)arrive();else askGate()}),700);
+  },
+  wrong(info){
+   busy=true;run.wrongs++;toCave(q);record(q,false);if(info.n===1)D.stats[q.id].bad+=0;
+   $('#fb').innerHTML='🔥 Rơi xuống dung nham! Câu này được cất vào Hang quái vật để ôn lại. Thử lại nhé!';
+   const fx=S.x;anim(700,u=>{S.x=fx+60*u;S.y=GY+u*u*120;S.rot=u*1.6},()=>{S.x=fx;S.y=GY;S.rot=0;S.blink=performance.now();busy=false;
+    if(info.n>=2&&st.hints===0)showHint();
+    if(info.n>=3){$('#fb').innerHTML='📘 Cùng xem nhé: '+q.e+' (hãy chọn đáp án đúng)'}
+   });
+  }});
+}
+function arrive(){run.phase='boss';hud();S.intro=performance.now();
+ $('#panel').innerHTML=`<div class="qtext">⚔️ ${run.W.boss.name} xuất hiện! Trả lời đúng để tấn công, trả lời sai là bị Boss đánh. Bạn có 3 tim.</div><div class="foot"><button class="btn red" id="fight">Chiến đấu!</button></div>`;
+ $('#fight').onclick=()=>{sfx('hit');nextBoss()};sfx('hit')}
+function nextBoss(){
+ busy=false;hud();const q=run.bq.shift();
+ showQ(q,{
+  right(info){
+   const c=info.first?(info.hints?8:12):4;addCoins(c);run.coins+=c;record(q,info.first);
+   const bx=bossX();S.proj={x:S.x+30,y:GY-30,c:'#ffd600'};
+   anim(450,u=>{S.proj.x=lerp(S.x+30,bx,u);S.proj.y=GY-30-Math.sin(Math.PI*u)*30},()=>{S.proj=null;S.hit=performance.now();run.hp--;sfx('hit');hud();
+    if(run.hp<=0)setTimeout(win,600);else setTimeout(()=>{if(!run.bq.length)run.bq=shuffle(run.W.qs.filter(x=>x.lv===3&&x!==q));nextBoss()},1700)});
+  },
+  wrong(info){
+   busy=true;run.wrongs++;toCave(q);record(q,false);run.hearts--;st.done=true;reveal();
+   $('#fb').innerHTML='💥 Boss đánh trúng! Đáp án đúng là <b>'+q.a+'</b>. '+q.e;
+   const bx=bossX();S.proj={x:bx,y:GY-30,c:'#e53935'};
+   anim(450,u=>{S.proj.x=lerp(bx,S.x+10,u);S.proj.y=GY-30},()=>{S.proj=null;S.flash=performance.now();hud();
+    if(run.hearts<=0)setTimeout(lose,1600);else setTimeout(()=>{run.bq.push(q);nextBoss()},3200)});
+  }});
+}
+const bossX=()=>platX(run.N)+200;
+function lose(){sfx('bad');const o=overlay(`<h1>💔 ${run.W.boss.name} thắng!</h1><p>Đừng buồn, Tí ơi! Các câu sai đã nằm trong Hang quái vật để ôn lại. Thử đánh Boss lần nữa nhé.</p><button class="btn" id="rt">Đánh lại Boss</button><button class="btn alt" id="hm">Về nhà</button>`);
+ $('#rt').onclick=()=>{o.remove();run.hearts=3;run.hp=5;run.bq=shuffle(run.W.qs.filter(q=>q.lv===3));nextBoss()};$('#hm').onclick=()=>{o.remove();go('home')}}
+function win(){
+ const key='w'+run.wi,s=run.wrongs<=1?3:run.wrongs<=3?2:1,first=!D.boss[key];
+ D.stars[key]=Math.max(D.stars[key]||0,s);D.boss[key]=true;const bonus=first?50:20;addCoins(bonus);save();sfx('win');
+ const o=overlay(`<h1>🎉 Tí thắng ${run.W.boss.name}!</h1><div class="big">${stars(s)}</div><p>Sai ${run.wrongs} lần · Thưởng thêm 🪙 ${bonus} xu<br>Tổng lượt này: 🪙 ${run.coins+bonus}</p><button class="btn" id="nx">${run.wi<WORLDS.length-1?'Thế giới tiếp theo ➜':'Về nhà'}</button><button class="btn alt" id="rp">Chơi lại</button><button class="btn red" id="hm">Về nhà</button>`);
+ $('#nx').onclick=()=>{o.remove();run.wi<WORLDS.length-1?go('play',run.wi+1):go('home')};$('#rp').onclick=()=>{const w=run.wi;o.remove();go('play',w)};$('#hm').onclick=()=>{o.remove();go('home')}}
+
+/* ============ VẼ ============ */
+function box(x,y,w,h,c){cx.fillStyle=c;cx.fillRect(Math.round(x),Math.round(y),w,h)}
+function drawChar(x,y,sk,t,rot){
+ cx.save();cx.translate(x+14,y);cx.rotate(rot||0);cx.translate(-14,0);
+ const b=rot?0:Math.sin(t/250)*1.5;y=b;
+ box(2,y-14,11,14,sk.l);box(15,y-14,11,14,sk.l);box(0,y-38,28,24,sk.t);box(-8,y-38,8,22,sk.h);box(28,y-38,8,22,sk.h);
+ box(4,y-58,20,20,sk.h);box(9,y-51,3,5,'#222');box(17,y-51,3,5,'#222');box(10,y-44,9,2,'#222');
+ cx.strokeStyle='#222';cx.lineWidth=2;cx.strokeRect(0,y-38,28,24);cx.strokeRect(4,y-58,20,20);cx.restore()}
+function drawBoss(x,t){
+ const B=run.W.boss,sh=performance.now()-S.hit<400?Math.sin(t/25)*5:0,by=GY+Math.sin(t/300)*3;x+=sh;
+ box(x,by-90,80,70,B.c);box(x+8,by-20,22,20,'#37474f');box(x+50,by-20,22,20,'#37474f');
+ box(x-14,by-80,14,44,B.c);box(x+80,by-80,14,44,B.c);
+ box(x+14,by-72,18,14,'#fff');box(x+48,by-72,18,14,'#fff');box(x+22,by-68,8,10,'#000');box(x+50,by-68,8,10,'#000');
+ box(x+12,by-48,56,8,'#212121');box(x+20,by-52,6,6,'#fff');box(x+34,by-52,6,6,'#fff');box(x+48,by-52,6,6,'#fff');
+ box(x+8,by-108,64,18,'#ffd600');[0,18,36,54].forEach(k=>box(x+8+k,by-120,10,12,'#ffd600'));
+ box(x-10,by-140,100,12,'#000');box(x-8,by-138,96*(run.hp/5),8,'#e53935');
+ cx.fillStyle='#fff';cx.font='bold 13px sans-serif';cx.textAlign='center';cx.fillText(B.name,x+40,by-146);cx.textAlign='left'}
+function draw(t){
+ const W=800,H=260,th=run.W,N=run.N;
+ const g=cx.createLinearGradient(0,0,0,H);g.addColorStop(0,th.sky[0]);g.addColorStop(1,th.sky[1]);cx.fillStyle=g;cx.fillRect(0,0,W,H);
+ cx.globalAlpha=.8;for(let k=0;k<6;k++){const x=(((k*230-S.cam*.3)%1200)+1200)%1200-120,y=26+(k%3)*30;box(x,y,76,18,'#fff');box(x+14,y-12,42,14,'#fff')}cx.globalAlpha=1;
+ for(let x=0;x<W;x+=20){const h=Math.sin(t/300+x/35)*4;box(x,236+h,20,40,'#ff5a1f');box(x,236+h,20,5,'#ffca28')}
+ for(let i=0;i<=N;i++){const x=platX(i)-S.cam,w=i===N?330:PW;if(x>W||x+w<0)continue;box(x,GY,w,10,th.top);box(x,GY+10,w,46,th.dirt);cx.strokeStyle='rgba(0,0,0,.25)';cx.lineWidth=2;for(let k=0;k<w;k+=26)cx.strokeRect(x+k,GY+10,26,23);
+  if(i===0){box(x+8,GY-44,6,44,'#5d4037');box(x+8,GY-44,52,22,'#fff');cx.fillStyle='#222';cx.font='bold 12px sans-serif';cx.fillText('START',x+14,GY-28)}}
+ for(let i=run.i;i<N;i++){const gx=platX(i)+PW-14-S.cam;if(i>run.i&&gx>W)break;const a=S.fadeI===i?1-S.fade:1;cx.globalAlpha=a;for(let r=0;r<4;r++){box(gx,GY-72+r*18,16,18,r%2?'#ffb300':'#ffd600');cx.fillStyle='#222';cx.font='bold 13px sans-serif';cx.fillText('?',gx+4,GY-58+r*18);cx.strokeStyle='#222';cx.lineWidth=2;cx.strokeRect(gx,GY-72+r*18,16,18)}cx.globalAlpha=1}
+ cx.save();cx.translate(-S.cam,0);
+ if(run.phase==='boss'){const iu=Math.min(1,(performance.now()-S.intro)/500);drawBoss(bossX()+(1-iu)*200,t)}
+ const sk=SKINS[D.skin];const blink=performance.now()-S.blink<700&&Math.floor(t/90)%2;
+ if(!blink){const fl=performance.now()-S.flash<400&&Math.floor(t/60)%2;cx.globalAlpha=fl?.35:1;drawChar(S.x,S.y,sk,t,S.rot);cx.globalAlpha=1}
+ if(S.proj){box(S.proj.x,S.proj.y-8,16,16,S.proj.c);cx.strokeStyle='#222';cx.lineWidth=2;cx.strokeRect(S.proj.x,S.proj.y-8,16,16)}
+ cx.restore();
+}
+function loop(now){
+ if(cur!=='play')return;
+ if(S.anim){const a=S.anim,u=Math.min(1,(now-a.t0)/a.dur);a.upd(u);if(u>=1){S.anim=null;a.done&&a.done()}}
+ const tgt=Math.max(0,S.x-200);S.cam+=(tgt-S.cam)*.1;
+ draw(now);raf=requestAnimationFrame(loop);
+}
+
+/* ============ HANG QUÁI VẬT (SỬA LỖI) ============ */
+function cave(){
+ const list=shuffle(D.cave.slice());
+ app.innerHTML=`<div class="hud"><button class="btn" id="bk" style="padding:6px 12px">⬅ Về nhà</button><b>👾 Hang quái vật</b><span class="chip">🪙 ${D.coins}</span></div><div id="monster" style="font-size:90px;text-align:center;padding:10px">👾</div><div id="panel"></div>`;
+ $('#bk').onclick=()=>go('home');
+ const nxt=()=>{busy=false;if(!list.length){$('#monster').textContent='🏆';$('#panel').innerHTML='<div class="qtext">'+(D.slain?'Hang trống rồi! Tí đã diệt hết quái vật. Giỏi quá!':'Hang đang trống. Những câu làm sai sẽ hiện ở đây để Tí ôn lại.')+'</div><div class="foot"><button class="btn" id="hm">Về nhà</button></div>';$('#hm').onclick=()=>go('home');return}
+  const q=QMAP[list.shift()];$('#monster').textContent='👾';
+  showQ(q,{right(info){D.cave=D.cave.filter(x=>x!==q.id);D.slain++;addCoins(8);record(q,info.first);$('#monster').textContent='💥';setTimeout(nxt,1800)},
+   wrong(info){if(info.n>=1&&st.hints===0)showHint();$('#fb').innerHTML='Chưa đúng, thử lại nhé! '+(info.n>=2?q.e:'')}});
+  $('#fb').textContent='Diệt quái vật bằng đáp án đúng! (+8 xu)'};
+ nxt();
+}
+
+/* ============ CỬA HÀNG & HUY HIỆU ============ */
+function shop(){
+ app.innerHTML=`<div class="hud"><button class="btn" id="bk" style="padding:6px 12px">⬅ Về nhà</button><b>🛍️ Cửa hàng</b><span class="chip">🪙 ${D.coins}</span></div>
+ <div class="panelw"><h3>Nhân vật</h3><div class="skins">${SKINS.map((s,i)=>{const own=D.owned.includes(i);return`<div class="sk ${D.skin===i?'on':''} ${own?'':'lock'}" data-i="${i}"><div style="height:46px;position:relative;margin:6px auto;width:36px"><div style="position:absolute;left:8px;top:0;width:20px;height:18px;background:${s.h};border:2px solid #222"></div><div style="position:absolute;left:4px;top:18px;width:28px;height:16px;background:${s.t};border:2px solid #222"></div><div style="position:absolute;left:6px;top:34px;width:24px;height:12px;background:${s.l}"></div></div>${s.n}<br>${D.skin===i?'✔ Đang dùng':own?'Dùng':'🪙 '+s.c}</div>`}).join('')}</div></div>
+ <div class="panelw"><h3>Huy hiệu (${D.badges.length}/${BADGES.length})</h3><div class="badges">${BADGES.map(b=>`<div class="sk ${D.badges.includes(b.id)?'on':'lock'}"><div style="font-size:34px">${b.i}</div>${b.n}<br><small>${b.t}</small></div>`).join('')}</div></div>`;
+ $('#bk').onclick=()=>go('home');
+ document.querySelectorAll('.sk[data-i]').forEach(e=>e.onclick=()=>{const i=+e.dataset.i,s=SKINS[i];if(D.owned.includes(i)){D.skin=i}else if(D.coins>=s.c){D.coins-=s.c;D.owned.push(i);D.skin=i;sfx('win')}else{toast('Chưa đủ xu, đi chạy thêm nhé!');sfx('bad');return}save();shop()});
+}
+
+/* ============ GÓC BỐ MẸ ============ */
+function parent(){
+ const ws=WORLDS.map((w,i)=>{let ok=0,bad=0;w.qs.forEach(q=>{const s=D.stats[q.id];if(s){ok+=s.ok;bad+=s.bad}});return`<tr><td>${w.name}: ${w.title}</td><td>${stars(D.stars['w'+i]||0)}</td><td>${ok+bad?Math.round(100*ok/(ok+bad))+'% ('+ok+'/'+(ok+bad)+')':'–'}</td></tr>`}).join('');
+ const days=[];for(let k=6;k>=0;k--){const d=new Date(Date.now()-k*864e5).toISOString().slice(0,10);days.push([d.slice(5),Math.round((D.days[d]||0)/60)])}
+ const weak=Object.entries(D.stats).filter(([k,s])=>s.bad>0).sort((a,b)=>b[1].bad-a[1].bad).slice(0,6);
+ app.innerHTML=`<div class="hud"><button class="btn" id="bk" style="padding:6px 12px">⬅ Về nhà</button><b>👨‍👩‍👦 Góc bố mẹ</b><span></span></div>
+ <div class="panelw"><h3>Kết quả theo thế giới (đúng ngay lần đầu)</h3><table><tr><th>Bài</th><th>Sao</th><th>Tỉ lệ đúng</th></tr>${ws}</table></div>
+ <div class="panelw"><h3>Thời gian học 7 ngày gần đây (phút)</h3>${days.map(([d,m])=>`<div style="display:inline-block;text-align:center;margin-right:8px"><div class="bar" style="height:${Math.min(90,m*3)+4}px"></div><br><small>${d}<br><b>${m}'</b></small></div>`).join('')}</div>
+ <div class="panelw"><h3>Câu Tí hay sai</h3>${weak.length?'<table>'+weak.map(([k,s])=>`<tr><td>${QMAP[k].q}</td><td>sai ${s.bad} lần</td><td>sách tr.${QMAP[k].p}</td></tr>`).join('')+'</table>':'Chưa có dữ liệu.'}<p>Hiện còn <b>${D.cave.length}</b> câu trong Hang quái vật.</p></div>
+ <div class="panelw"><h3>Giới hạn thời gian mỗi ngày</h3><select id="lim">${[0,15,20,30,45,60].map(m=>`<option value="${m}" ${D.limit===m?'selected':''}>${m?m+' phút':'Không giới hạn'}</option>`).join('')}</select> <small>Hôm nay đã học ${Math.round(secToday()/60)} phút.</small></div>
+ <div class="panelw"><h3>⚠️ Lưu ý</h3>Đáp án được Claude tự giải từ sách (bản scan). Bố mẹ nên kiểm tra lại trước khi cho bé học.<br><br><button class="btn red" id="rs">Xóa toàn bộ dữ liệu</button></div>`;
+ $('#bk').onclick=()=>go('home');$('#lim').onchange=e=>{D.limit=+e.target.value;save()};
+ $('#rs').onclick=()=>{if(confirm('Xóa hết xu, sao, tiến độ?')){D=def();save();go('home')}};
+}
+go('home');
+</script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+# Ignore scanned textbook PDFs & local OS/editor files
+*.pdf
+*.PDF
+.DS_Store
+Thumbs.db
+*.log

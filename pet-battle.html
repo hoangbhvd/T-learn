@@ -1,0 +1,1342 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Học Viện Thú Phép Thuật – Toán 3 RPG</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap');
+:root{
+  --bg1:#16302b; --bg2:#0d1f1c; --gold:#f7c948; --gold-dark:#b87d14;
+  --parchment:#fdf6e3; --parchment-border:#c9974c; --ink:#352516;
+  --emerald:#2ecc71; --ruby:#e74c3c; --sapphire:#3498db; --amethyst:#9b59b6;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:'Nunito', 'Trebuchet MS', system-ui, -apple-system, sans-serif;
+  background:radial-gradient(circle at top, #1f4b3e 0%, #0e2420 55%, #081513 100%);
+  color:#fff;
+  min-height:100vh;
+}
+#app{max-width:940px;margin:0 auto;padding:14px 16px 32px}
+button{font-family:inherit;cursor:pointer;user-select:none}
+
+/* Top HUD bar */
+.topbar{
+  display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;
+  background:linear-gradient(180deg,rgba(20,48,40,.92),rgba(12,31,26,.95));
+  border:3px solid var(--gold-dark);border-radius:18px;padding:10px 16px;
+  box-shadow:0 6px 20px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.15);
+  margin-bottom:14px;
+}
+.brand{display:flex;align-items:center;gap:12px}
+.brand-badge{
+  width:46px;height:46px;border-radius:14px;
+  background:linear-gradient(135deg,#ffb74d,#e65100);
+  border:3px solid #ffe082;display:grid;place-items:center;font-size:24px;
+  box-shadow:0 4px 10px rgba(0,0,0,.35);
+}
+.brand h1{margin:0;font-size:22px;font-weight:900;color:#ffe082;text-shadow:0 2px 0 #5d3600;letter-spacing:.3px}
+.brand small{display:block;font-size:12px;color:#b2dfdb;font-weight:700}
+
+.chips{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.chip{
+  background:rgba(8,22,19,.85);border:2.5px solid #d4a44d;border-radius:999px;
+  padding:5px 12px;font-weight:900;font-size:14px;display:inline-flex;align-items:center;gap:5px;
+  color:#fff8e1;box-shadow:inset 0 2px 4px rgba(0,0,0,.4);
+}
+
+/* Buttons */
+.btn{
+  background:linear-gradient(180deg,#ffe066,#f5b726);color:#3a2200;
+  border:3px solid #7a4b00;border-radius:14px;padding:10px 18px;
+  font-size:16px;font-weight:900;
+  box-shadow:0 5px 0 #8a5600, 0 8px 14px rgba(0,0,0,.25);
+  transition:transform .08s, box-shadow .08s, filter .15s;
+}
+.btn:hover:not(:disabled){filter:brightness(1.06);transform:translateY(-1px)}
+.btn:active:not(:disabled){transform:translateY(4px);box-shadow:0 1px 0 #8a5600}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.blue{background:linear-gradient(180deg,#64d2ff,#1e88e5);color:#fff;border-color:#0d47a1;box-shadow:0 5px 0 #0d47a1}
+.btn.green{background:linear-gradient(180deg,#6ee79a,#27ae60);color:#09331a;border-color:#145a32;box-shadow:0 5px 0 #145a32}
+.btn.purple{background:linear-gradient(180deg,#ce93d8,#8e24aa);color:#fff;border-color:#4a148c;box-shadow:0 5px 0 #4a148c}
+.btn.red{background:linear-gradient(180deg,#ff8a80,#d32f2f);color:#fff;border-color:#7f0000;box-shadow:0 5px 0 #7f0000}
+.btn.sm{padding:6px 12px;font-size:14px;border-radius:11px;box-shadow:0 3px 0 rgba(0,0,0,.45)}
+
+/* Home hero companion banner */
+.hero-card{
+  display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;
+  background:linear-gradient(135deg,rgba(35,88,70,.95),rgba(18,52,44,.95));
+  border:3px solid var(--gold);border-radius:20px;padding:14px 18px;margin-bottom:16px;
+  box-shadow:0 10px 24px rgba(0,0,0,.35);
+}
+.hero-left{display:flex;align-items:center;gap:14px}
+.pet-avatar-box{
+  width:84px;height:84px;border-radius:18px;
+  background:radial-gradient(circle at 50% 45%,#3c8a6d,#143a2e);
+  border:3px solid #ffe082;display:grid;place-items:center;overflow:hidden;flex-shrink:0;
+}
+.xp-wrap{width:210px;max-width:100%;height:12px;background:#0a1c17;border:2px solid #c9974c;border-radius:999px;overflow:hidden;margin-top:6px}
+.xp-fill{height:100%;background:linear-gradient(90deg,#4fc3f7,#a7ffeb);transition:width .4s ease}
+
+/* World Cards */
+.sec-title{margin:10px 0 12px;font-size:20px;font-weight:900;color:#ffe082;display:flex;align-items:center;gap:8px}
+.worlds{display:grid;grid-template-columns:repeat(auto-fit,minmax(265px,1fr));gap:14px;margin-bottom:18px}
+.wcard{
+  position:relative;overflow:hidden;border:3.5px solid #f7d774;border-radius:20px;padding:16px;
+  color:#fff;cursor:pointer;transition:transform .16s, box-shadow .16s;
+  box-shadow:0 8px 0 rgba(0,0,0,.35), 0 12px 24px rgba(0,0,0,.3);
+}
+.wcard:hover{transform:translateY(-4px);box-shadow:0 12px 0 rgba(0,0,0,.35), 0 16px 28px rgba(0,0,0,.4)}
+.wcard-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.wcard h3{margin:0 0 2px;font-size:20px;font-weight:900;text-shadow:0 2px 4px rgba(0,0,0,.45)}
+.wcard .wsub{font-weight:800;font-size:15px;opacity:.96}
+.wcard .wsrc{font-size:12px;opacity:.85;margin-top:2px}
+.wcard .wstars{font-size:24px;color:#ffd54f;letter-spacing:2px;margin:8px 0 4px;text-shadow:0 2px 3px rgba(0,0,0,.5)}
+.wcard .wboss{
+  display:inline-flex;align-items:center;gap:6px;background:rgba(0,0,0,.32);
+  border-radius:999px;padding:4px 10px;font-size:13px;font-weight:800;margin-top:4px;
+}
+.nav-row{display:flex;gap:10px;flex-wrap:wrap}
+
+/* Battle Arena */
+.battle-hud{
+  display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;
+  margin-bottom:8px;
+}
+.stage-pills{display:flex;gap:5px;align-items:center}
+.spill{
+  width:24px;height:14px;border-radius:999px;border:2px solid #f7d774;background:rgba(0,0,0,.45);
+  transition:all .25s;
+}
+.spill.done{background:#4caf50;border-color:#a5d6a7}
+.spill.cur{background:#ffd54f;transform:scale(1.12)}
+.spill.boss{width:30px;border-color:#ff7043}
+.spill.boss.cur{background:#ff5252}
+
+.arena-frame{
+  position:relative;border:4px solid #d4a44d;border-radius:22px;overflow:hidden;
+  box-shadow:0 12px 30px rgba(0,0,0,.45);background:#102920;
+}
+canvas#cv{width:100%;height:auto;display:block}
+.combo-badge{
+  position:absolute;top:12px;left:50%;transform:translateX(-50%) scale(0);
+  background:linear-gradient(135deg,#ff9800,#ff3d00);border:3px solid #fff59d;
+  color:#fff;font-weight:900;font-size:15px;padding:4px 14px;border-radius:999px;
+  box-shadow:0 4px 14px rgba(0,0,0,.45);transition:transform .25s cubic-bezier(.34,1.56,.64,1);
+  pointer-events:none;
+}
+.combo-badge.show{transform:translateX(-50%) scale(1)}
+
+/* Parchment Spell Question Card */
+.spell-card{
+  background:linear-gradient(180deg,#fffaf0,#f6e7c8);
+  color:var(--ink);border:4px solid var(--parchment-border);border-radius:20px;
+  padding:16px 18px;margin-top:12px;
+  box-shadow:0 8px 24px rgba(0,0,0,.35), inset 0 2px 0 #fff;
+}
+.q-header{display:flex;gap:10px;align-items:flex-start;justify-content:space-between}
+.q-text{font-size:21px;font-weight:900;line-height:1.38;flex:1;color:#2c1b0e}
+.spk-btn{
+  background:#fff;border:2.5px solid #c9974c;border-radius:12px;font-size:20px;
+  padding:6px 11px;box-shadow:0 3px 0 #b88336;flex-shrink:0;
+}
+.spk-btn:active{transform:translateY(2px);box-shadow:0 1px 0 #b88336}
+
+.spell-opts{display:grid;grid-template-columns:repeat(2,1fr);gap:11px;margin-top:14px}
+@media(min-width:680px){.spell-opts.short{grid-template-columns:repeat(4,1fr)}}
+.sopt{
+  position:relative;display:flex;align-items:center;justify-content:center;gap:8px;
+  border-radius:15px;padding:13px 12px;font-size:20px;font-weight:900;color:#fff;
+  border:3px solid rgba(0,0,0,.28);text-shadow:0 2px 2px rgba(0,0,0,.35);
+  transition:transform .1s, filter .15s;
+}
+.sopt:hover:not(:disabled){filter:brightness(1.08);transform:translateY(-2px)}
+.sopt:active:not(:disabled){transform:translateY(3px)}
+.sopt .el-ic{font-size:22px;filter:drop-shadow(0 2px 2px rgba(0,0,0,.3))}
+.sopt.el-0{background:linear-gradient(180deg,#ff7043,#d84315);box-shadow:0 5px 0 #8f2407}
+.sopt.el-1{background:linear-gradient(180deg,#42a5f5,#1565c0);box-shadow:0 5px 0 #0b3c7a}
+.sopt.el-2{background:linear-gradient(180deg,#66bb6a,#2e7d32);box-shadow:0 5px 0 #184a1b}
+.sopt.el-3{background:linear-gradient(180deg,#ffca28,#f57f17);box-shadow:0 5px 0 #9c4d00;color:#2c1800;text-shadow:none}
+.sopt.bad{background:#b0bec5!important;color:#546e7a!important;box-shadow:none!important;text-decoration:line-through;text-shadow:none!important;opacity:.75}
+.sopt.ok{background:linear-gradient(180deg,#4caf50,#1b5e20)!important;box-shadow:0 5px 0 #0d3b12!important;color:#fff!important;outline:3px solid #ffe082}
+
+.q-foot{display:flex;gap:10px;align-items:center;margin-top:13px;flex-wrap:wrap}
+.hint-btn{
+  background:#fff3cd;color:#664d03;border:2.5px solid #d4a44d;border-radius:11px;
+  font-weight:900;font-size:14px;padding:7px 13px;box-shadow:0 3px 0 #b88336;
+}
+.hint-btn:disabled{opacity:.45}
+.potion-btn{
+  background:#fce4ec;color:#880e4f;border:2.5px solid #ec407a;border-radius:11px;
+  font-weight:900;font-size:14px;padding:7px 13px;box-shadow:0 3px 0 #ad1457;
+}
+.potion-btn:disabled{opacity:.45}
+.fb{font-weight:800;font-size:15px;color:#4e342e;flex:1;min-width:210px;line-height:1.45}
+
+/* Panels for Pet Sanctuary / Parent */
+.panelw{
+  background:linear-gradient(180deg,#fffaf0,#f8ecd4);color:var(--ink);
+  border:3.5px solid var(--parchment-border);border-radius:18px;padding:16px;margin-bottom:14px;
+  box-shadow:0 8px 20px rgba(0,0,0,.3);
+}
+.panelw h3{margin:0 0 12px;font-size:19px;color:#5d3600}
+.pet-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:12px}
+.pet-card{
+  background:#fff;border:3px solid #d4a44d;border-radius:16px;padding:12px;text-align:center;
+  display:flex;flex-direction:column;align-items:center;gap:6px;transition:transform .15s;
+}
+.pet-card:hover{transform:translateY(-2px)}
+.pet-card.active{background:#e8f5e9;border-color:#2e7d32;box-shadow:0 0 0 3px rgba(46,125,50,.2)}
+.pet-card.locked{background:#f3efe6;opacity:.85}
+.pet-stage-tag{font-size:12px;font-weight:800;background:#fff3cd;color:#7a4b00;padding:2px 9px;border-radius:999px}
+.badges-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.bcard{border:2.5px solid #d4a44d;border-radius:14px;padding:10px;text-align:center;background:#fff;font-weight:800}
+.bcard.on{background:#e8f5e9;border-color:#2e7d32}
+.bcard.lock{opacity:.5;background:#efe9dd}
+
+/* Modal & Toast */
+.overlay{
+  position:fixed;inset:0;background:rgba(5,16,13,.82);backdrop-filter:blur(4px);
+  display:flex;align-items:center;justify-content:center;z-index:30;padding:16px;
+}
+.modal{
+  background:linear-gradient(180deg,#fffaf0,#f6e7c8);color:var(--ink);
+  border:5px solid var(--gold);border-radius:24px;padding:24px;max-width:480px;width:100%;
+  text-align:center;box-shadow:0 16px 40px rgba(0,0,0,.55);
+}
+.modal h1{margin:0 0 8px;font-size:28px;color:#5d3600}
+.modal .big-stars{font-size:44px;color:#f5a623;letter-spacing:4px;margin:4px 0}
+.modal .m-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+.toast{
+  position:fixed;top:16px;left:50%;transform:translateX(-50%);
+  background:linear-gradient(180deg,#ffe066,#f5b726);color:#3a2200;
+  border:3px solid #7a4b00;border-radius:999px;padding:10px 20px;font-weight:900;
+  z-index:40;box-shadow:0 8px 20px rgba(0,0,0,.4);animation:popIn .25s ease;
+}
+@keyframes popIn{from{opacity:0;transform:translate(-50%,-10px) scale(.92)}to{opacity:1;transform:translate(-50%,0) scale(1)}}
+
+table{width:100%;border-collapse:collapse}
+td,th{padding:7px 8px;border-bottom:1px solid #e0cfa9;text-align:left;font-size:14px}
+.bar{display:inline-block;background:linear-gradient(180deg,#4fc3f7,#0288d1);width:28px;border:2px solid #01579b;border-radius:6px 6px 0 0;vertical-align:bottom}
+select{font-size:15px;padding:6px 10px;border:2.5px solid #c9974c;border-radius:10px;font-family:inherit;font-weight:700}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+/* ============ NGÂN HÀNG CÂU HỎI (Toán 3 – Quyển 1) ============ */
+const WORLDS=[
+{
+  name:'Rừng Ngọc Bích',title:'Số và cấu tạo số',src:'Toán 3 · Quyển 1 · Bài 1',
+  theme:'forest',card:'linear-gradient(135deg,#2e7d32,#1b5e20)',
+  monsters:[
+    {name:'Slime Xanh',kind:'slime',color:'#66bb6a',accent:'#b9f6ca',el:'🍃'},
+    {name:'Nấm Phép Thuật',kind:'shroom',color:'#ab47bc',accent:'#e1bee7',el:'💧'},
+    {name:'Slime Pha Lê',kind:'slime',color:'#29b6f6',accent:'#b3e5fc',el:'⚡'}
+  ],
+  boss:{name:'Vua Slime Chữ Số',kind:'slime',color:'#8e24aa',accent:'#f3e5f5',el:'👑',boss:true},
+  rewardPet:'aqua',
+  qs:[
+    {id:'1a',lv:1,p:7,q:'678 = 600 + 70 + ?',o:['6','7','8','78'],a:'8',h:['Số 678 có 6 trăm, 7 chục và mấy đơn vị?'],e:'678 = 6×100 + 7×10 + 8'},
+    {id:'1b',lv:1,p:8,q:'Số liền trước của 500 là số nào?',o:['501','499','490','400'],a:'499',h:['Liền trước nghĩa là kém 1 đơn vị.'],e:'500 − 1 = 499'},
+    {id:'1c',lv:1,p:5,q:'Chọn dấu thích hợp:  3×100 + 9×10 + 8  ☐  397',o:['>','<','=','Không so sánh'],a:'>',h:['Tính vế trái trước: 300 + 90 + 8 = ?'],e:'300 + 90 + 8 = 398, mà 398 > 397.'},
+    {id:'1d',lv:2,p:4,q:'Cho ba chữ số 4; 5; 6. Viết được bao nhiêu số có ba chữ số (các chữ số được lặp lại)?',o:['6','9','18','27'],a:'27',h:['Hàng trăm có mấy cách chọn? Hàng chục? Hàng đơn vị?','Mỗi hàng đều có 3 cách chọn, rồi nhân lại.'],e:'3 × 3 × 3 = 27 số.'},
+    {id:'1e',lv:2,p:6,q:'Điền chữ số lớn nhất vào dấu *:   285 > 28*',o:['3','4','5','9'],a:'4',h:['Hai chữ số đầu giống nhau (28). So sánh hàng đơn vị: 5 > *','Vậy * phải nhỏ hơn 5.'],e:'* nhỏ hơn 5 nên lớn nhất là 4 (285 > 284).'},
+    {id:'1f',lv:2,p:7,q:'Có bao nhiêu số tròn chục y thỏa mãn 445 < y < 510?',o:['5','6','7','8'],a:'6',h:['Số tròn chục đầu tiên sau 445 là 450.','Liệt kê 450; 460; … cho đến 500.'],e:'450; 460; 470; 480; 490; 500 → có 6 số.'},
+    {id:'1g',lv:2,p:5,q:'Số lớn nhất có hai chữ số mà tổng các chữ số bằng 15 là số nào?',o:['69','78','87','96'],a:'96',h:['Muốn số lớn nhất thì chữ số hàng chục phải lớn nhất.','Hàng chục là 9 thì hàng đơn vị là bao nhiêu?'],e:'9 + 6 = 15 và 96 là số lớn nhất.'},
+    {id:'1h',lv:3,p:8,q:'Số có ba chữ số KHÁC NHAU, lớn hơn 454 và nhỏ hơn 457 là số nào?',o:['455','456','457','460'],a:'456',h:['Chỉ có 455 và 456 nằm giữa 454 và 457.','Kiểm tra xem ba chữ số có khác nhau không.'],e:'455 có hai chữ số 5 giống nhau; 456 thì khác nhau → 456.'},
+    {id:'1i',lv:3,p:5,q:'Có bao nhiêu số có hai chữ số mà tổng các chữ số bằng 14?',o:['4','5','6','7'],a:'5',h:['Chữ số hàng chục ít nhất là 5 (vì 14 − 9 = 5).','Liệt kê: 59; 68; …'],e:'59; 68; 77; 86; 95 → 5 số.'},
+    {id:'1j',lv:3,p:6,q:'Cho ba chữ số 3; 5; 7. Viết được bao nhiêu số có ba chữ số KHÁC NHAU?',o:['3','6','9','27'],a:'6',h:['Hàng trăm có 3 cách chọn. Hàng chục còn mấy cách? Hàng đơn vị còn mấy cách?'],e:'3 × 2 × 1 = 6 số: 357; 375; 537; 573; 735; 753.'},
+    {id:'1k',lv:3,p:8,q:'Số lớn nhất có ba chữ số khác nhau mà tổng các chữ số bằng 11 là số nào?',o:['902','911','920','830'],a:'920',h:['Hàng trăm lớn nhất là 9. Hai chữ số còn lại cộng bằng 2.','Hai chữ số khác nhau cộng 2 là 2 và 0. Xếp sao cho số lớn nhất.'],e:'9 + 2 + 0 = 11, xếp lớn nhất được 920.'},
+    {id:'1l',lv:3,p:8,q:'m là số chẵn lớn nhất có hai chữ số khác nhau, n là số lẻ lớn nhất có hai chữ số khác nhau. m − n = ?',o:['0','1','2','10'],a:'1',h:['Chẵn lớn nhất có hai chữ số khác nhau là 98. Lẻ lớn nhất có hai chữ số khác nhau là số nào?'],e:'m = 98, n = 97 (vì 99 có hai chữ số giống nhau) → 98 − 97 = 1.'}
+  ]
+},
+{
+  name:'Sa Mạc Hỏa Sơn',title:'Phép chia hết, chia có dư',src:'Toán 3 · Quyển 1 · Bài 6',
+  theme:'volcano',card:'linear-gradient(135deg,#e65100,#b71c1c)',
+  monsters:[
+    {name:'Slime Dung Nham',kind:'slime',color:'#ff7043',accent:'#ffccbc',el:'🔥'},
+    {name:'Golem Cát',kind:'golem',color:'#d4a359',accent:'#fff3e0',el:'⚡'},
+    {name:'Nấm Lửa',kind:'shroom',color:'#ef5350',accent:'#ffcdd2',el:'🔥'}
+  ],
+  boss:{name:'Chúa Tể Số Dư',kind:'golem',color:'#6a1b9a',accent:'#ffd54f',el:'👑',boss:true},
+  rewardPet:'leafy',
+  qs:[
+    {id:'2a',lv:1,p:43,q:'23 : 5 = ?',o:['4 dư 3','3 dư 4','5 dư 3','4 dư 5'],a:'4 dư 3',h:['5 × 4 = 20. Lấy 23 − 20 = ?'],e:'23 = 5 × 4 + 3.'},
+    {id:'2b',lv:1,p:43,q:'34 : 6 = ?',o:['5 dư 2','5 dư 4','6 dư 2','4 dư 10'],a:'5 dư 4',h:['6 × 5 = 30','34 − 30 = ?'],e:'34 = 6 × 5 + 4.'},
+    {id:'2c',lv:1,p:43,q:'Trong phép chia có dư, số chia là 5. Số dư lớn nhất có thể là?',o:['3','4','5','6'],a:'4',h:['Số dư luôn nhỏ hơn số chia.'],e:'Số dư nhỏ hơn 5 nên lớn nhất là 4.'},
+    {id:'2d',lv:2,p:41,q:'Tìm x:  38 : x = 5 (dư 3)',o:['6','7','8','35'],a:'7',h:['Số chia = (Số bị chia − số dư) : thương','(38 − 3) : 5 = ?'],e:'x = (38 − 3) : 5 = 7.'},
+    {id:'2e',lv:2,p:41,q:'Tìm x:  x : 7 = 5 (dư 6)',o:['35','41','42','29'],a:'41',h:['Số bị chia = số chia × thương + số dư'],e:'x = 5 × 7 + 6 = 41.'},
+    {id:'2f',lv:2,p:43,q:'Tìm x:  x : 6 = 3 (dư 2)',o:['18','20','12','24'],a:'20',h:['Số bị chia = số chia × thương + số dư'],e:'x = 3 × 6 + 2 = 20.'},
+    {id:'2g',lv:2,p:43,q:'Tìm x:  48 : x = 5 (dư 3)',o:['8','9','10','45'],a:'9',h:['Số chia = (Số bị chia − số dư) : thương','(48 − 3) : 5 = ?'],e:'x = (48 − 3) : 5 = 9.'},
+    {id:'2h',lv:3,p:41,q:'Trong một phép chia có dư, số dư lớn nhất là 3 và thương bằng 6. Số bị chia là?',o:['21','24','27','18'],a:'27',h:['Số dư lớn nhất nhỏ hơn số chia 1 đơn vị → số chia là 3 + 1 = ?','Số bị chia = 6 × số chia + 3'],e:'Số chia 4; số bị chia = 6 × 4 + 3 = 27.'},
+    {id:'2i',lv:3,p:43,q:'Trong một phép chia có dư, số dư lớn nhất là 6 và thương bằng 7. Số bị chia là?',o:['49','55','56','42'],a:'55',h:['Số chia lớn hơn số dư lớn nhất 1 đơn vị.','Số bị chia = 7 × số chia + 6'],e:'Số chia 7; số bị chia = 7 × 7 + 6 = 55.'},
+    {id:'2j',lv:3,p:45,q:'Cửa hàng có 35m vải, mỗi bộ quần áo hết 3m. May được nhiều nhất mấy bộ và còn thừa mấy mét vải?',o:['10 bộ, thừa 5m','11 bộ, thừa 2m','12 bộ, thừa 1m','11 bộ, thừa 3m'],a:'11 bộ, thừa 2m',h:['Làm phép chia 35 : 3.'],e:'35 : 3 = 11 dư 2.'},
+    {id:'2k',lv:3,p:45,q:'Có 30 du khách, mỗi taxi chở được 4 người. Cần ít nhất bao nhiêu taxi?',o:['7','8','9','10'],a:'8',h:['30 : 4 = 7 dư 2','Còn 2 người nữa, cần thêm 1 xe.'],e:'7 xe chở 28 người, còn 2 người cần thêm 1 xe → 8 xe.'},
+    {id:'2l',lv:3,p:45,q:'Chia dầu vào mỗi thùng 6 lít thì được 6 thùng và dư 5 lít. Nếu chia vào mỗi thùng 5 lít thì được mấy thùng và dư mấy lít?',o:['7 thùng, dư 1 lít','8 thùng, dư 1 lít','8 thùng, dư 2 lít','9 thùng, dư 1 lít'],a:'8 thùng, dư 1 lít',h:['Số lít dầu = 6 × 6 + 5 = ?','Rồi lấy số đó chia cho 5.'],e:'Có 41 lít; 41 : 5 = 8 dư 1.'}
+  ]
+},
+{
+  name:'Thung Lũng Sao Băng',title:'Tính nhanh, tìm x, lời văn',src:'Toán 3 · Quyển 1 · Tổng hợp',
+  theme:'starlight',card:'linear-gradient(135deg,#512da8,#1a237e)',
+  monsters:[
+    {name:'Bóng Ma Đèn Lồng',kind:'wisp',color:'#26c6da',accent:'#e0f7fa',el:'💧'},
+    {name:'Slime Thiên Hà',kind:'slime',color:'#7e57c2',accent:'#ede7f6',el:'⚡'},
+    {name:'Golem Sao Băng',kind:'golem',color:'#5c6bc0',accent:'#e8eaf6',el:'🍃'}
+  ],
+  boss:{name:'Ma Vương Lời Văn',kind:'wisp',color:'#00897b',accent:'#ffe082',el:'👑',boss:true},
+  rewardPet:'sparky',
+  qs:[
+    {id:'3a',lv:1,p:67,q:'9 − 8 + 7 − 6 + 5 − 4 + 3 − 2 + 1 − 0 = ?',o:['0','5','9','45'],a:'5',h:['Nhóm từng cặp: (9 − 8) + (7 − 6) + …','Mỗi cặp bằng mấy?'],e:'(9−8)+(7−6)+(5−4)+(3−2)+(1−0) = 1+1+1+1+1 = 5.'},
+    {id:'3b',lv:1,p:23,q:'13 + 28 + 35 + 12 + 47 + 65 = ?',o:['190','200','210','180'],a:'200',h:['Ghép cặp cho tròn chục: 13 + 47, 28 + 12, 35 + 65.'],e:'60 + 40 + 100 = 200.'},
+    {id:'3c',lv:2,p:23,q:'486 − 98 + 12 = ?',o:['400','376','396','500'],a:'400',h:['Thử cộng 486 + 12 trước cho tròn.'],e:'(486 + 12) − 98 = 498 − 98 = 400.'},
+    {id:'3d',lv:2,p:67,q:'815 − 23 − 77 + 185 = ?',o:['900','1000','800','1100'],a:'900',h:['Ghép 815 + 185 và 23 + 77.'],e:'(815 + 185) − (23 + 77) = 1000 − 100 = 900.'},
+    {id:'3e',lv:2,p:51,q:'Lan có 18 con tem, gấp 3 lần số tem của Thắm. Lan có nhiều hơn Thắm bao nhiêu con tem?',o:['6','12','15','54'],a:'12',h:['Thắm có: 18 : 3 = ? con tem.'],e:'Thắm có 6 con; 18 − 6 = 12 con.'},
+    {id:'3f',lv:2,p:67,q:'Tìm x:  x + (149 − 63) × 5 = 467',o:['37','43','86','430'],a:'37',h:['Tính trong ngoặc trước: 149 − 63 = 86','Nhân: 86 × 5 = 430. Rồi tìm x.'],e:'x = 467 − 430 = 37.'},
+    {id:'3g',lv:2,p:67,q:'Tìm x:  x − 98 : 7 = 236 + 119',o:['341','355','369','383'],a:'369',h:['98 : 7 = 14 và 236 + 119 = 355','x − 14 = 355'],e:'x = 355 + 14 = 369.'},
+    {id:'3h',lv:3,p:51,q:'Nhóm 1 thu được 72 chai nhựa, nhóm 2 thu được gấp 3 lần nhóm 1. Cả hai nhóm thu được bao nhiêu chai?',o:['216','288','144','75'],a:'288',h:['Nhóm 2: 72 × 3 = ?','Rồi cộng cả hai nhóm.'],e:'Nhóm 2 có 216 chai; 216 + 72 = 288 chai.'},
+    {id:'3i',lv:3,p:51,q:'Thùng dầu thứ nhất có 46 lít. Nếu thùng thứ hai thêm 16 lít thì gấp đôi thùng thứ nhất. Thùng thứ hai có bao nhiêu lít?',o:['92','76','62','108'],a:'76',h:['Gấp đôi thùng 1: 46 × 2 = 92.','92 lít là số lít SAU khi đã thêm 16 lít.'],e:'92 − 16 = 76 lít.'},
+    {id:'3j',lv:3,p:23,q:'Một hình tam giác có chu vi 84cm. Hai cạnh dài 22cm và 3dm. Cạnh còn lại dài bao nhiêu cm?',o:['32','29','62','52'],a:'32',h:['Đổi 3dm = 30cm.','Cạnh còn lại = chu vi − tổng hai cạnh.'],e:'84 − (22 + 30) = 32cm.'},
+    {id:'3k',lv:3,p:36,q:'Chia 72 viên bi thành ba phần: phần 1 bằng 1/4 số bi, phần 2 bằng 1/3 số bi. Phần 3 có bao nhiêu viên?',o:['18','24','30','42'],a:'30',h:['Phần 1: 72 : 4 = 18. Phần 2: 72 : 3 = ?','Phần 3 = 72 − phần 1 − phần 2.'],e:'72 − 18 − 24 = 30 viên.'},
+    {id:'3l',lv:3,p:35,q:'Tùng có số bánh bằng 1/2 số bánh của Nam. Nếu Nam cho Tùng 10 cái thì hai bạn bằng nhau. Nam có bao nhiêu cái bánh?',o:['20','30','40','50'],a:'40',h:['Nam cho đi 10, Tùng nhận 10 thì bằng nhau. Vậy ban đầu Nam hơn Tùng bao nhiêu? (10 + 10)','Nam gấp đôi Tùng, nên số bánh hơn đó chính là số bánh của Tùng.'],e:'Nam hơn Tùng 20 cái = số bánh của Tùng → Tùng 20, Nam 40.'}
+  ]
+}
+];
+const QMAP={};WORLDS.forEach((w,i)=>w.qs.forEach(q=>{q.w=i;QMAP[q.id]=q}));
+
+/* ============ BỘ SƯU TẬP THÚ CƯNG ============ */
+const PETS=[
+  {id:'pyro',name:'Bé Rồng Lửa',el:'🔥',elName:'Lửa',color:'#ff7043',belly:'#ffe082',cost:0,
+   stages:['Rồng Con Lửa','Hỏa Long Cánh Vàng','Rồng Mặt Trời'],desc:'Bạn đồng hành khởi đầu tràn đầy năng lượng!'},
+  {id:'aqua',name:'Cáo Biển Xanh',el:'💧',elName:'Nước',color:'#29b6f6',belly:'#e1f5fe',cost:80,
+   stages:['Cáo Bọt Biển','Cáo Sóng Xanh','Thủy Thần Cửu Vĩ'],desc:'Thu phục miễn phí khi hạ Boss Rừng Ngọc Bích hoặc mua bằng Ngọc.'},
+  {id:'leafy',name:'Cú Mầm Xanh',el:'🍃',elName:'Lá',color:'#66bb6a',belly:'#f1f8e9',cost:110,
+   stages:['Cú Chồi Non','Cú Rừng Già','Thần Cú Ngọc Lục'],desc:'Thu phục miễn phí khi hạ Boss Sa Mạc Hỏa Sơn hoặc mua bằng Ngọc.'},
+  {id:'sparky',name:'Mèo Tia Chớp',el:'⚡',elName:'Sét',color:'#ffca28',belly:'#fffde7',cost:140,
+   stages:['Mèo Sét Nhí','Mèo Bão Tố','Lôi Miêu Huyền Thoại'],desc:'Thu phục miễn phí khi hạ Boss Thung Lũng Sao Băng hoặc mua bằng Ngọc.'},
+  {id:'lumi',name:'Kỳ Lân Ngân Hà',el:'🌟',elName:'Ánh Sáng',color:'#ce93d8',belly:'#fff8e1',cost:220,
+   stages:['Kỳ Lân Sao Nhỏ','Kỳ Lân Cầu Vồng','Thần Kỳ Lân Vũ Trụ'],desc:'Thú huyền thoại siêu hiếm dành cho Pháp sư Toán xuất sắc!'}
+];
+const PET_MAP=Object.fromEntries(PETS.map(p=>[p.id,p]));
+const petStage=lv=>lv>=5?2:lv>=3?1:0;
+const xpNeed=lv=>lv*40;
+
+const BADGES=[
+  {id:'b1',n:'Phép thuật đầu tiên',i:'✨',t:'Tung chiêu đúng lần đầu',f:d=>Object.keys(d.stats).length>=1},
+  {id:'b2',n:'Thợ săn Boss',i:'👑',t:'Đánh bại 1 Boss thế giới',f:d=>Object.keys(d.boss).length>=1},
+  {id:'b3',n:'Nhà huấn luyện',i:'🐉',t:'Sở hữu từ 2 thú cưng trở lên',f:d=>d.ownedPets.length>=2},
+  {id:'b4',n:'Tiến hóa đầu tiên',i:'🌟',t:'Nuôi 1 thú cưng lên cấp 3',f:d=>Object.values(d.petLv).some(l=>l>=3)},
+  {id:'b5',n:'Chăm chỉ',i:'🔥',t:'Học 3 ngày liên tiếp',f:d=>d.streak.n>=3},
+  {id:'b6',n:'Bậc thầy Toán 3',i:'🏆',t:'Đạt 3 sao ở một thế giới',f:d=>Object.values(d.stars).some(s=>s>=3)}
+];
+
+/* ============ LƯU TRỮ ============ */
+const KEY='toan_pet_rpg_v1';
+const def=()=>({
+  gems:30,earned:30,wizXp:0,wizLv:1,
+  activePet:'pyro',ownedPets:['pyro'],
+  petLv:{pyro:1},petXp:{pyro:0},
+  potions:2,slain:0,stars:{},boss:{},
+  cave:[],stats:{},days:{},bonus:{},
+  streak:{last:'',n:0},badges:[],limit:0
+});
+let D;
+try{
+  D=Object.assign(def(),JSON.parse(localStorage[KEY]||'{}'));
+  if(!D.petLv||!D.petLv.pyro)D.petLv=Object.assign({pyro:1},D.petLv||{});
+  if(!D.petXp)D.petXp={pyro:0};
+}catch(e){D=def()}
+const save=()=>{try{localStorage[KEY]=JSON.stringify(D)}catch(e){}};
+const today=()=>new Date().toISOString().slice(0,10);
+(function(){
+  const t=today();
+  if(D.streak.last!==t){
+    const y=new Date(Date.now()-864e5).toISOString().slice(0,10);
+    D.streak.n=D.streak.last===y?D.streak.n+1:1;
+    D.streak.last=t;save();
+  }
+})();
+
+/* ============ TIỆN ÍCH & ÂM THANH ============ */
+const $=s=>document.querySelector(s), app=$('#app');
+const rand=n=>Math.floor(Math.random()*n);
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=rand(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const lerp=(a,b,u)=>a+(b-a)*u;
+const starsStr=n=>'★'.repeat(n)+'☆'.repeat(3-n);
+const secToday=()=>D.days[today()]||0;
+
+function toast(t){
+  const d=document.createElement('div');d.className='toast';d.textContent=t;
+  document.body.appendChild(d);setTimeout(()=>d.remove(),2700);
+}
+let AC;
+function tone(f,d,type='triangle',v=.07,w=0){
+  try{
+    AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+    const o=AC.createOscillator(),g=AC.createGain();
+    o.type=type;o.frequency.value=f;g.gain.value=v;
+    o.connect(g);g.connect(AC.destination);
+    const t=AC.currentTime+w;o.start(t);
+    g.gain.exponentialRampToValueAtTime(.001,t+d);o.stop(t+d);
+  }catch(e){}
+}
+function sfx(k){
+  if(k==='cast'){tone(520,.1,'sine',.07);tone(780,.16,'triangle',.07,.08);tone(1040,.2,'sine',.06,.16)}
+  else if(k==='crit'){[523,659,784,1047,1318].forEach((f,i)=>tone(f,.14,'triangle',.07,i*.06))}
+  else if(k==='hit'){tone(140,.2,'sawtooth',.08);tone(95,.25,'square',.06,.06)}
+  else if(k==='bad'){tone(240,.22,'sawtooth',.06);tone(160,.3,'sawtooth',.06,.18)}
+  else if(k==='heal'){[440,554,659,880].forEach((f,i)=>tone(f,.16,'sine',.06,i*.07))}
+  else if(k==='lvl'){[523,659,784,1047,1175,1568].forEach((f,i)=>tone(f,.18,'triangle',.07,i*.09))}
+  else if(k==='win'){[523,659,784,1047].forEach((f,i)=>tone(f,.22,'triangle',.07,i*.12))}
+}
+function speak(t){
+  try{
+    speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(
+      t.replace(/×/g,' nhân ').replace(/:/g,' chia ').replace(/−/g,' trừ ')
+       .replace(/\+/g,' cộng ').replace(/=/g,' bằng ').replace(/☐/g,' ô trống ')
+       .replace(/>/g,' lớn hơn ').replace(/</g,' bé hơn ').replace(/\*/g,' dấu sao ')
+    );
+    u.lang='vi-VN';speechSynthesis.speak(u);
+  }catch(e){}
+}
+function checkBadges(){
+  BADGES.forEach(b=>{
+    if(!D.badges.includes(b.id)&&b.f(D)){
+      D.badges.push(b.id);toast('🏅 Huy hiệu mới: '+b.n+'!');sfx('win');
+    }
+  });
+  save();
+}
+function addRewards(gems,xp){
+  D.gems+=gems;D.earned+=gems;
+  // Wizard XP
+  D.wizXp+=xp;
+  while(D.wizXp>=D.wizLv*50){D.wizXp-=D.wizLv*50;D.wizLv++;toast('🧙 Pháp sư lên Cấp '+D.wizLv+'!');}
+  // Active Pet XP
+  const pid=D.activePet;
+  D.petLv[pid]=D.petLv[pid]||1;D.petXp[pid]=(D.petXp[pid]||0)+xp;
+  let evolved=false,leveled=false;
+  while(D.petXp[pid]>=xpNeed(D.petLv[pid])){
+    D.petXp[pid]-=xpNeed(D.petLv[pid]);
+    const oldS=petStage(D.petLv[pid]);
+    D.petLv[pid]++;leveled=true;
+    if(petStage(D.petLv[pid])>oldS)evolved=true;
+  }
+  if(evolved){
+    const p=PET_MAP[pid];
+    toast('🌟 TIẾN HÓA! '+p.name+' → '+p.stages[petStage(D.petLv[pid])]+'!');
+    sfx('lvl');
+  }else if(leveled){
+    toast('✨ '+PET_MAP[pid].name+' lên Cấp '+D.petLv[pid]+'!');
+    sfx('lvl');
+  }
+  checkBadges();
+}
+function parentGate(msg){
+  const a=6+rand(4),b=6+rand(4);
+  return parseInt(prompt((msg||'Khu vực dành cho bố mẹ')+'\nCâu hỏi kiểm tra: '+a+' × '+b+' = ?'))===a*b;
+}
+
+/* ============ ĐIỀU HƯỚNG ============ */
+let cur='home',raf=0,run=null,st=null,busy=false,cv,cx;
+let B=null; // Battle animation state
+
+function go(n,a){
+  cancelAnimationFrame(raf);
+  window.speechSynthesis&&speechSynthesis.cancel();
+  cur=n;busy=false;window.scrollTo(0,0);
+  ({home,play:startBattle,pets:petsView,cave,parent})[n](a);
+  checkLimit();
+}
+function overlay(html){
+  const o=document.createElement('div');o.className='overlay';
+  o.innerHTML='<div class="modal">'+html+'</div>';
+  document.body.appendChild(o);return o;
+}
+function checkLimit(){
+  const lim=D.limit&&D.limit+(D.bonus[today()]||0);
+  if(lim&&['play','cave'].includes(cur)&&secToday()>=lim*60&&!$('#lock')){
+    const o=overlay('<h1>🌙 Nghỉ ngơi thôi nào!</h1><p>Hôm nay bé đã luyện phép thuật đủ giờ rồi. Hẹn gặp lại ngày mai nhé!</p><div class="m-actions"><button class="btn" id="lh">Về Học Viện</button><button class="btn blue" id="lm">Bố mẹ: +10 phút</button></div>');
+    o.id='lock';
+    $('#lh').onclick=()=>{o.remove();go('home')};
+    $('#lm').onclick=()=>{if(parentGate('Mở khóa thêm 10 phút')){D.bonus[today()]=(D.bonus[today()]||0)+10;save();o.remove()}};
+  }
+}
+let tick=0;
+setInterval(()=>{
+  if(document.visibilityState==='visible'&&['play','cave'].includes(cur)){
+    D.days[today()]=secToday()+1;
+    if(++tick%10===0){save();checkLimit();}
+  }
+},1000);
+
+/* ============ VẼ THÚ CƯNG MINI (CHO THẺ & HOME) ============ */
+function petSVG(pet,lv){
+  const stage=petStage(lv||1);
+  const c=pet.color, b=pet.belly;
+  const crown=stage>=2?`<polygon points="30,10 35,20 40,8 45,20 50,10 48,22 32,22" fill="#ffd54f" stroke="#8a5600" stroke-width="1.5"/>`:'';
+  const wings=stage>=1?`<path d="M22,42 Q6,26 14,50 Q18,54 26,48 Z" fill="${b}" stroke="${c}" stroke-width="2"/><path d="M58,42 Q74,26 66,50 Q62,54 54,48 Z" fill="${b}" stroke="${c}" stroke-width="2"/>`:'';
+  const aura=stage>=2?`<circle cx="40" cy="44" r="34" fill="none" stroke="#ffe082" stroke-width="2" stroke-dasharray="4 4" opacity="0.8"/>`:'';
+  return `<svg width="78" height="78" viewBox="0 0 80 80">
+    ${aura}${wings}
+    <ellipse cx="40" cy="54" rx="18" ry="16" fill="${c}" stroke="#3a2200" stroke-width="2.5"/>
+    <ellipse cx="40" cy="57" rx="11" ry="10" fill="${b}"/>
+    <circle cx="40" cy="34" r="16" fill="${c}" stroke="#3a2200" stroke-width="2.5"/>
+    <polygon points="27,23 23,12 34,19" fill="${c}" stroke="#3a2200" stroke-width="2"/>
+    <polygon points="53,23 57,12 46,19" fill="${c}" stroke="#3a2200" stroke-width="2"/>
+    ${crown}
+    <circle cx="34" cy="33" r="3.2" fill="#222"/><circle cx="35" cy="32" r="1.1" fill="#fff"/>
+    <circle cx="46" cy="33" r="3.2" fill="#222"/><circle cx="47" cy="32" r="1.1" fill="#fff"/>
+    <path d="M36,40 Q40,44 44,40" fill="none" stroke="#3a2200" stroke-width="2.2" stroke-linecap="round"/>
+    <circle cx="29" cy="38" r="2.5" fill="#ff8a80" opacity=".6"/>
+    <circle cx="51" cy="38" r="2.5" fill="#ff8a80" opacity=".6"/>
+  </svg>`;
+}
+
+/* ============ MÀN HÌNH CHÍNH (HỌC VIỆN) ============ */
+function home(){
+  const pet=PET_MAP[D.activePet];
+  const plv=D.petLv[pet.id]||1, pxp=D.petXp[pet.id]||0, need=xpNeed(plv);
+  const stgName=pet.stages[petStage(plv)];
+  const totalStars=Object.values(D.stars).reduce((a,b)=>a+b,0);
+  app.innerHTML=`
+  <div class="topbar">
+    <div class="brand">
+      <div class="brand-badge">🐉</div>
+      <div>
+        <h1>HỌC VIỆN THÚ PHÉP THUẬT</h1>
+        <small>Toán 3 · Quyển 1 – Giải Toán tung chiêu, thu phục & tiến hóa thú cưng!</small>
+      </div>
+    </div>
+    <div class="chips">
+      <span class="chip">🔥 ${D.streak.n} ngày</span>
+      <span class="chip">💎 ${D.gems}</span>
+      <span class="chip">⭐ ${totalStars}/${WORLDS.length*3}</span>
+    </div>
+  </div>
+
+  <div class="hero-card">
+    <div class="hero-left">
+      <div class="pet-avatar-box">${petSVG(pet,plv)}</div>
+      <div>
+        <div style="font-size:13px;color:#b2dfdb;font-weight:800">🧙 Pháp sư Cấp ${D.wizLv} · Đồng hành cùng:</div>
+        <div style="font-size:21px;font-weight:900;color:#ffe082">${pet.el} ${stgName} <span style="font-size:14px;color:#fff">Cấp ${plv}</span></div>
+        <div class="xp-wrap"><div class="xp-fill" style="width:${Math.min(100,Math.round(pxp/need*100))}%"></div></div>
+        <div style="font-size:12px;color:#cfd8dc;margin-top:3px">XP: ${pxp}/${need} ${plv<3?'· Tiến hóa ở Cấp 3':plv<5?'· Tiến hóa tối thượng ở Cấp 5':'· Đã tiến hóa tối đa!'}</div>
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn green" id="bpets">🐾 Đổi / Nuôi Thú (${D.ownedPets.length}/${PETS.length})</button>
+    </div>
+  </div>
+
+  <div class="sec-title">🗺️ Chọn vùng đất phiêu lưu</div>
+  <div class="worlds">
+    ${WORLDS.map((w,i)=>{
+      const rp=PET_MAP[w.rewardPet];
+      const beat=D.boss['w'+i];
+      return `<div class="wcard" style="background:${w.card}" data-w="${i}">
+        <div class="wcard-top">
+          <div>
+            <h3>${w.name}</h3>
+            <div class="wsub">${w.title}</div>
+            <div class="wsrc">${w.src}</div>
+          </div>
+          <div style="font-size:30px">${w.theme==='forest'?'🌲':w.theme==='volcano'?'🌋':'🌌'}</div>
+        </div>
+        <div class="wstars">${starsStr(D.stars['w'+i]||0)}</div>
+        <div class="wboss">${beat?'👑 Đã hạ '+w.boss.name:'⚔️ Boss: '+w.boss.name}</div>
+        <div style="font-size:12px;margin-top:6px;opacity:.92">🎁 Thưởng Boss: ${rp.el} ${rp.name}</div>
+      </div>`;
+    }).join('')}
+  </div>
+
+  <div class="nav-row">
+    <button class="btn purple" id="bcave">🔮 Khu Rừng Ôn Luyện (${D.cave.length})</button>
+    <button class="btn blue" id="bpets2">🐾 Bộ Sưu Tập & Huy Hiệu</button>
+    <button class="btn" id="bparent">👨‍👩‍👦 Góc Bố Mẹ</button>
+  </div>`;
+
+  document.querySelectorAll('.wcard').forEach(c=>c.onclick=()=>{sfx('cast');go('play',+c.dataset.w)});
+  $('#bpets').onclick=$('#bpets2').onclick=()=>go('pets');
+  $('#bcave').onclick=()=>go('cave');
+  $('#bparent').onclick=()=>{if(parentGate())go('parent')};
+}
+
+/* ============ KHUNG CÂU HỎI PHÉP THUẬT ============ */
+const ELEMENTS=[{i:'🔥',n:'Lửa',c:'#ff5722',c2:'#ffd54f'},{i:'💧',n:'Nước',c:'#29b6f6',c2:'#e1f5fe'},{i:'🍃',n:'Lá',c:'#66bb6a',c2:'#c8e6c9'},{i:'⚡',n:'Sét',c:'#ffca28',c2:'#fff9c4'}];
+
+function showSpellQ(q,cb,extra={}){
+  const opts=shuffle(q.o.slice());
+  st={q,wrong:[],hints:0,opts,cb,done:false};
+  const isShort=opts.every(x=>x.length<=6);
+  $('#panel').innerHTML=`
+    <div class="q-header">
+      <div class="q-text">${q.q}</div>
+      <button class="spk-btn" id="spk" title="Đọc to câu hỏi">🔊</button>
+    </div>
+    <div class="spell-opts ${isShort?'short':''}">
+      ${opts.map((x,i)=>{
+        const el=ELEMENTS[i%4];
+        return `<button class="sopt el-${i%4}" data-i="${i}"><span class="el-ic">${el.i}</span><span>${x}</span></button>`;
+      }).join('')}
+    </div>
+    <div class="q-foot">
+      <button class="hint-btn" id="hb">💡 Gợi ý</button>
+      ${extra.showPotion?`<button class="potion-btn" id="pot" ${D.potions<=0||run.pHp>=run.pMax?'disabled':''}>🧪 Bình máu (${D.potions})</button>`:''}
+      <div class="fb" id="fb">${extra.prompt||'Chọn chiêu phép thuật đúng để tấn công!'}</div>
+    </div>`;
+  $('#spk').onclick=()=>speak(q.q);
+  $('#hb').onclick=showHint;
+  if($('#pot'))$('#pot').onclick=usePotion;
+  document.querySelectorAll('.sopt').forEach(b=>b.onclick=()=>pickSpell(+b.dataset.i,b));
+}
+function showHint(){
+  if(!st||st.done)return;
+  const q=st.q;
+  if(st.hints<q.h.length){
+    $('#fb').innerHTML='💡 '+q.h.slice(0,st.hints+1).map((h,i)=>'<div><b>Gợi ý '+(i+1)+':</b> '+h+'</div>').join('');
+    st.hints++;
+  }
+  if(st.hints>=q.h.length)$('#hb').disabled=true;
+}
+function usePotion(){
+  if(busy||!run||D.potions<=0||run.pHp>=run.pMax)return;
+  D.potions--;run.pHp=Math.min(run.pMax,run.pHp+40);save();
+  sfx('heal');spawnFloating(210,200,'+40 HP ❤️','#69f0ae');
+  for(let k=0;k<18;k++)spawnPart(190+rand(60),250-rand(50),'#69f0ae',2);
+  $('#pot').textContent=`🧪 Bình máu (${D.potions})`;
+  if(D.potions<=0||run.pHp>=run.pMax)$('#pot').disabled=true;
+  $('#fb').innerHTML='🧪 <b>Đã hồi 40 HP!</b> Tiếp tục chiến đấu nào!';
+}
+function record(q,first){
+  const s=D.stats[q.id]=D.stats[q.id]||{ok:0,bad:0};
+  first?s.ok++:s.bad++;save();
+}
+function toCave(q){if(!D.cave.includes(q.id))D.cave.push(q.id);save()}
+function revealAns(){
+  document.querySelectorAll('.sopt').forEach(b=>{
+    if(st.opts[+b.dataset.i]===st.q.a)b.classList.add('ok');
+  });
+}
+function pickSpell(i,btn){
+  if(busy||!st||st.done)return;
+  const q=st.q,v=st.opts[i],elIdx=i%4;
+  if(v===q.a){
+    st.done=true;busy=true;btn.classList.add('ok');
+    const first=st.wrong.length===0;
+    $('#fb').innerHTML='✨ <b>Tuyệt vời!</b> '+q.e;
+    st.cb.right({first,hints:st.hints,wrong:st.wrong.length,elIdx});
+  }else{
+    st.wrong.push(v);btn.classList.add('bad');btn.disabled=true;
+    st.cb.wrong({n:st.wrong.length});
+  }
+}
+
+/* ============ TRẬN CHIẾN ĐẤU THÚ RPG ============ */
+function startBattle(wi){
+  const W=WORLDS[wi];
+  const lv1=shuffle(W.qs.filter(q=>q.lv===1));
+  const lv2=shuffle(W.qs.filter(q=>q.lv===2));
+  const lv3=shuffle(W.qs.filter(q=>q.lv===3));
+  // 4 stages: 3 wild encounters (2 questions each) + 1 Boss (4 hits to beat)
+  const encounters=[
+    {mon:W.monsters[0],hp:100,maxHp:100,qs:lv1.slice(0,2)},
+    {mon:W.monsters[1],hp:120,maxHp:120,qs:[lv1[2]||lv2[0],lv2[0]].filter(Boolean)},
+    {mon:W.monsters[2],hp:140,maxHp:140,qs:lv2.slice(1,3)},
+    {mon:W.boss,hp:400,maxHp:400,qs:lv3.slice(),boss:true}
+  ];
+  // Ensure each wild encounter has 2 questions
+  const pool=lv1.concat(lv2);
+  encounters.forEach((e,idx)=>{
+    if(!e.boss){
+      while(e.qs.length<2)e.qs.push(pool[rand(pool.length)]);
+    }
+  });
+  run={
+    wi,W,encounters,encIdx:0,
+    eHp:encounters[0].hp,eMax:encounters[0].maxHp,eDispHp:encounters[0].hp,
+    pHp:100,pMax:100,pDispHp:100,
+    combo:0,wrongs:0,gems:0,xp:0,qPool:encounters[0].qs.slice()
+  };
+
+  app.innerHTML=`
+  <div class="battle-hud">
+    <button class="btn sm" id="bk">⬅ Học Viện</button>
+    <div style="font-weight:900;color:#ffe082;font-size:17px">${W.name} · ${W.title}</div>
+    <div class="stage-pills" id="pills"></div>
+    <div class="chips">
+      <span class="chip" id="gchip">💎 ${D.gems}</span>
+    </div>
+  </div>
+  <div class="arena-frame">
+    <canvas id="cv" width="880" height="350"></canvas>
+    <div class="combo-badge" id="combo">🔥 COMBO x2!</div>
+  </div>
+  <div class="spell-card" id="panel"></div>`;
+
+  $('#bk').onclick=()=>{if(confirm('Quay về Học Viện? (Trận đánh hiện tại sẽ kết thúc)'))go('home')};
+  cv=$('#cv');cx=cv.getContext('2d');
+  B={
+    t0:performance.now(),
+    proj:null,
+    parts:[],
+    floats:[],
+    pLunge:0,eLunge:0,pHurt:0,eHurt:0,shake:0,flash:0,flashCol:'#fff',
+    capture:null
+  };
+  updateBattleHUD();
+  raf=requestAnimationFrame(battleLoop);
+  nextQuestion();
+}
+
+function updateBattleHUD(){
+  $('#pills').innerHTML=run.encounters.map((e,i)=>
+    `<span class="spill ${e.boss?'boss':''} ${i<run.encIdx?'done':i===run.encIdx?'cur':''}" title="${e.mon.name}"></span>`
+  ).join('');
+  $('#gchip').textContent='💎 '+D.gems;
+  const cb=$('#combo');
+  if(run.combo>=2){
+    cb.textContent=`🔥 COMBO x${run.combo}! CHÍ MẠNG`;
+    cb.classList.add('show');
+  }else{
+    cb.classList.remove('show');
+  }
+}
+
+function spawnPart(x,y,col,spd=4){
+  const a=Math.random()*Math.PI*2, v=(0.4+Math.random())*spd;
+  B.parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-1.2,r:3+Math.random()*5,col,life:1});
+}
+function spawnFloating(x,y,text,col='#ffe082'){
+  B.floats.push({x,y,text,col,life:1});
+}
+
+function castSpellAnim(fromPlayer,elIdx,onImpact){
+  const el=ELEMENTS[elIdx%4];
+  const sx=fromPlayer?265:650, sy=fromPlayer?215:200;
+  const tx=fromPlayer?660:215, ty=fromPlayer?200:220;
+  if(fromPlayer)B.pLunge=1; else B.eLunge=1;
+  B.proj={sx,sy,tx,ty,x:sx,y:sy,u:0,el,fromPlayer,onImpact};
+}
+
+function nextQuestion(){
+  busy=false;
+  const enc=run.encounters[run.encIdx];
+  if(!run.qPool.length){
+    run.qPool=shuffle(run.W.qs.filter(q=>enc.boss?q.lv===3:q.lv<3));
+  }
+  const q=run.qPool.shift();
+  updateBattleHUD();
+  showSpellQ(q,{
+    right(info){
+      const el=ELEMENTS[info.elIdx];
+      if(info.first)run.combo++; else run.combo=0;
+      const isCrit=info.first&&run.combo>=2;
+      const baseDmg=enc.boss?100:Math.ceil(enc.maxHp/2);
+      const dmg=isCrit?Math.round(baseDmg*1.25):baseDmg;
+      const g=info.first?(info.hints?7:12)+(isCrit?4:0):4;
+      const xp=info.first?18:8;
+      run.gems+=g;run.xp+=xp;
+      addRewards(g,xp);
+      record(q,info.first);
+      updateBattleHUD();
+      sfx(isCrit?'crit':'cast');
+
+      castSpellAnim(true,info.elIdx,()=>{
+        sfx('hit');
+        B.eHurt=1;B.shake=isCrit?12:6;B.flash=0.45;B.flashCol=el.c2;
+        for(let k=0;k<(isCrit?34:22);k++)spawnPart(660,195,k%2?el.c:el.c2,isCrit?6.5:4.5);
+        spawnFloating(660,130,(isCrit?'💥 CHÍ MẠNG! ':'')+`-${dmg} HP`,isCrit?'#ffd54f':'#ff8a80');
+        spawnFloating(220,140,`+${xp} XP · +${g}💎`,'#a7ffeb');
+        run.eHp=Math.max(0,run.eHp-dmg);
+        if(run.eHp<=0){
+          setTimeout(()=>encounterDefeated(),950);
+        }else{
+          setTimeout(()=>nextQuestion(),1350);
+        }
+      });
+    },
+    wrong(info){
+      busy=true;run.wrongs++;run.combo=0;
+      toCave(q);record(q,false);
+      updateBattleHUD();
+      sfx('bad');
+      const eDmg=enc.boss?30:18;
+      castSpellAnim(false,0,()=>{
+        B.pHurt=1;B.shake=8;B.flash=0.35;B.flashCol='#ff5252';
+        for(let k=0;k<18;k++)spawnPart(215,220,'#ff5252',4.2);
+        spawnFloating(215,150,`-${eDmg} HP`,'#ff5252');
+        run.pHp=Math.max(0,run.pHp-eDmg);
+        if(run.pHp<=0){
+          st.done=true;revealAns();
+          setTimeout(battleLose,1000);
+          return;
+        }
+        if(enc.boss){
+          st.done=true;revealAns();
+          $('#fb').innerHTML=`💥 ${enc.mon.name} phản đòn! Đáp án đúng là <b>${q.a}</b>. ${q.e}`;
+          setTimeout(()=>{run.qPool.push(q);nextQuestion()},2800);
+        }else{
+          $('#fb').innerHTML='🛡️ Quái vật phản công! Câu này đã lưu vào Khu Rừng Ôn Luyện. Thử lại chiêu khác nhé!';
+          if(info.n>=1&&st.hints===0)showHint();
+          if(info.n>=3)$('#fb').innerHTML='📘 Giải thích: '+q.e+' (hãy chọn đáp án đúng)';
+          busy=false;
+        }
+      });
+    }
+  },{showPotion:true,prompt:enc.boss?`⚔️ Đấu Boss ${enc.mon.name}! Trả lời đúng liên tiếp để tung CHÍ MẠNG!`:`✨ Gặp ${enc.mon.name}! Chọn đáp án đúng để tung phép thuật!`});
+}
+
+function encounterDefeated(){
+  const enc=run.encounters[run.encIdx];
+  if(enc.boss){
+    battleWin();
+    return;
+  }
+  run.encIdx++;
+  const nextEnc=run.encounters[run.encIdx];
+  run.eHp=nextEnc.hp;run.eMax=nextEnc.maxHp;run.eDispHp=nextEnc.hp;
+  run.qPool=nextEnc.qs.slice();
+  // Small heal between battles
+  run.pHp=Math.min(run.pMax,run.pHp+20);
+  updateBattleHUD();
+  if(nextEnc.boss){
+    sfx('hit');
+    $('#panel').innerHTML=`
+      <div style="text-align:center;padding:8px 0">
+        <div style="font-size:24px;font-weight:900;color:#b71c1c">👑 BOSS XUẤT HIỆN: ${nextEnc.mon.name}!</div>
+        <p style="margin:6px 0 14px;font-weight:700;color:#4e342e">Bé đã được hồi +20 HP! Đánh bại Boss để nhận thưởng Ngọc lớn và thu phục thú cưng mới!</p>
+        <button class="btn red" id="goBoss">⚔️ Khiêu chiến Boss!</button>
+      </div>`;
+    $('#goBoss').onclick=()=>{sfx('cast');nextQuestion()};
+  }else{
+    toast('🎉 Đã hạ '+enc.mon.name+'! Tiến tới trận tiếp theo (+20 HP)');
+    nextQuestion();
+  }
+}
+
+function battleLose(){
+  sfx('bad');
+  const enc=run.encounters[run.encIdx];
+  const o=overlay(`
+    <h1>💫 Thú cưng cần nghỉ một chút!</h1>
+    <p><b>${enc.mon.name}</b> hơi mạnh một chút! Các câu sai đã được cất vào <b>Khu Rừng Ôn Luyện</b>. Hồi đầy máu và đấu lại ngay nhé!</p>
+    <div class="m-actions">
+      <button class="btn green" id="rt">⚔️ Đấu lại trận này</button>
+      <button class="btn blue" id="hm">Về Học Viện</button>
+    </div>`);
+  $('#rt').onclick=()=>{
+    o.remove();
+    run.pHp=run.pMax;run.pDispHp=run.pMax;
+    run.eHp=enc.maxHp;run.eDispHp=enc.maxHp;
+    run.qPool=enc.qs.slice();
+    nextQuestion();
+  };
+  $('#hm').onclick=()=>{o.remove();go('home')};
+}
+
+function battleWin(){
+  const key='w'+run.wi;
+  const s=run.wrongs<=1?3:run.wrongs<=3?2:1;
+  const first=!D.boss[key];
+  D.stars[key]=Math.max(D.stars[key]||0,s);
+  D.boss[key]=true;
+  const bonusGems=first?45:20;
+  addRewards(bonusGems,40);
+  D.potions=Math.min(5,D.potions+1);
+
+  // Reward Pet capture!
+  const rp=PET_MAP[run.W.rewardPet];
+  let newPetHtml='';
+  if(rp&&!D.ownedPets.includes(rp.id)){
+    D.ownedPets.push(rp.id);
+    D.petLv[rp.id]=1;D.petXp[rp.id]=0;
+    newPetHtml=`<div style="background:#e8f5e9;border:3px solid #2e7d32;border-radius:16px;padding:12px;margin:12px 0">
+      <div style="font-weight:900;color:#1b5e20;font-size:17px">🎉 THU PHỤC THÚ CƯNG MỚI!</div>
+      <div style="margin:6px 0">${petSVG(rp,1)}</div>
+      <div style="font-weight:900;font-size:18px">${rp.el} ${rp.name} đã gia nhập đội!</div>
+    </div>`;
+  }
+  save();checkBadges();sfx('win');
+  const o=overlay(`
+    <h1>🏆 Chiến Thắng ${run.W.boss.name}!</h1>
+    <div class="big-stars">${starsStr(s)}</div>
+    <p>Sai ${run.wrongs} lần · Thưởng Boss: <b>💎 +${bonusGems} Ngọc</b> · <b>+40 XP</b> · <b>🧪 +1 Bình máu</b></p>
+    ${newPetHtml}
+    <div class="m-actions">
+      ${run.wi<WORLDS.length-1?'<button class="btn green" id="nx">Vùng đất tiếp theo ➜</button>':''}
+      <button class="btn blue" id="bp">🐾 Xem Thú Cưng</button>
+      <button class="btn" id="hm">Về Học Viện</button>
+    </div>`);
+  if($('#nx'))$('#nx').onclick=()=>{o.remove();go('play',run.wi+1)};
+  $('#bp').onclick=()=>{o.remove();go('pets')};
+  $('#hm').onclick=()=>{o.remove();go('home')};
+}
+
+/* ============ CANVAS RENDERING (2.5D FANTASY ARENA) ============ */
+function drawArenaBg(t,theme){
+  const W=880,H=350;
+  // Sky gradient
+  const g=cx.createLinearGradient(0,0,0,H);
+  if(theme==='forest'){g.addColorStop(0,'#2c6b4f');g.addColorStop(.55,'#57a86b');g.addColorStop(1,'#1e462d');}
+  else if(theme==='volcano'){g.addColorStop(0,'#5d1a1a');g.addColorStop(.55,'#d96b27');g.addColorStop(1,'#3e1912');}
+  else{g.addColorStop(0,'#12103b');g.addColorStop(.55,'#3b2b7a');g.addColorStop(1,'#1a1542');}
+  cx.fillStyle=g;cx.fillRect(0,0,W,H);
+
+  // Sunbeams / Stars
+  if(theme==='forest'){
+    cx.save();cx.globalAlpha=.14;cx.fillStyle='#fff9c4';
+    for(let i=0;i<3;i++){
+      cx.beginPath();cx.moveTo(260+i*140,0);cx.lineTo(360+i*140,0);
+      cx.lineTo(490+i*120,270);cx.lineTo(290+i*120,270);cx.fill();
+    }
+    cx.restore();
+  }else if(theme==='starlight'){
+    cx.fillStyle='#fff9c4';
+    for(let i=0;i<42;i++){
+      const sx=(i*97)%W, sy=(i*53)%180, a=.35+.55*Math.sin(t/500+i);
+      cx.globalAlpha=a;cx.beginPath();cx.arc(sx,sy,1.5+(i%2),0,Math.PI*2);cx.fill();
+    }
+    cx.globalAlpha=1;
+  }
+
+  // Distant silhouettes (trees / mountains / spires)
+  cx.fillStyle=theme==='forest'?'#1f4f38':theme==='volcano'?'#6b2818':'#241c59';
+  for(let i=0;i<7;i++){
+    const bx=i*145-20;
+    if(theme==='forest'){
+      cx.fillRect(bx+35,70,34,170);
+      cx.beginPath();cx.arc(bx+52,70,58,0,Math.PI*2);cx.fill();
+    }else if(theme==='volcano'){
+      cx.beginPath();cx.moveTo(bx,240);cx.lineTo(bx+80,65+(i%2)*35);cx.lineTo(bx+170,240);cx.fill();
+    }else{
+      cx.beginPath();cx.moveTo(bx+20,240);cx.lineTo(bx+60,60+(i%3)*25);cx.lineTo(bx+100,240);cx.fill();
+    }
+  }
+
+  // Stone battle floor
+  const fg=cx.createLinearGradient(0,225,0,H);
+  if(theme==='forest'){fg.addColorStop(0,'#4f8c46');fg.addColorStop(.3,'#7d8f69');fg.addColorStop(1,'#3a4d35');}
+  else if(theme==='volcano'){fg.addColorStop(0,'#b85d2b');fg.addColorStop(.3,'#8a472a');fg.addColorStop(1,'#3d1c14');}
+  else{fg.addColorStop(0,'#463b8a');fg.addColorStop(.3,'#352c6e');fg.addColorStop(1,'#18133d');}
+  cx.fillStyle=fg;cx.fillRect(0,225,W,H-225);
+
+  // Cobblestone path
+  cx.fillStyle='rgba(255,248,225,0.16)';
+  cx.beginPath();cx.ellipse(440,282,390,48,0,0,Math.PI*2);cx.fill();
+  cx.strokeStyle='rgba(0,0,0,0.18)';cx.lineWidth=2;
+  for(let i=0;i<9;i++){
+    cx.beginPath();cx.ellipse(110+i*82,282+(i%2)*10,32,10,0,0,Math.PI*2);cx.stroke();
+  }
+
+  // Glowing mushrooms / crystals on edges
+  const glowCol=theme==='forest'?'#4dd0e1':theme==='volcano'?'#ffab40':'#ce93d8';
+  [[62,245],[815,240],[105,315],[775,310]].forEach(([mx,my],idx)=>{
+    cx.save();
+    cx.fillStyle=glowCol;cx.globalAlpha=.25+.1*Math.sin(t/400+idx);
+    cx.beginPath();cx.arc(mx,my-10,22,0,Math.PI*2);cx.fill();
+    cx.globalAlpha=1;
+    cx.fillStyle='#ede7f6';cx.fillRect(mx-5,my-10,10,16);
+    cx.fillStyle=glowCol;cx.beginPath();cx.arc(mx,my-12,14,Math.PI,0);cx.fill();
+    cx.restore();
+  });
+
+  // Floating magical fireflies
+  for(let i=0;i<14;i++){
+    const fx=(i*73+t*0.02*(i%2?1:-1)+W)%W;
+    const fy=80+(i*37)%155+Math.sin(t/500+i)*12;
+    cx.fillStyle=theme==='volcano'?'#ffcc80':'#fff59d';
+    cx.globalAlpha=.35+.45*Math.sin(t/350+i*2);
+    cx.beginPath();cx.arc(fx,fy,2.5,0,Math.PI*2);cx.fill();
+  }
+  cx.globalAlpha=1;
+}
+
+function drawWizard(x,y,t){
+  const bob=Math.sin(t/280)*3;
+  cx.save();cx.translate(x,y+bob);
+  // Shadow
+  cx.fillStyle='rgba(0,0,0,0.32)';cx.beginPath();cx.ellipse(0,58-bob,30,9,0,0,Math.PI*2);cx.fill();
+  // Cloak
+  cx.fillStyle='#1976d2';cx.strokeStyle='#0d2e5c';cx.lineWidth=3;
+  cx.beginPath();cx.moveTo(-22,52);cx.lineTo(-14,0);cx.lineTo(14,0);cx.lineTo(24,52);cx.closePath();cx.fill();cx.stroke();
+  // Gold belt
+  cx.fillStyle='#ffd54f';cx.fillRect(-16,24,32,7);
+  // Head
+  cx.fillStyle='#ffdbb5';cx.beginPath();cx.arc(0,-14,19,0,Math.PI*2);cx.fill();cx.stroke();
+  // Hair & Eyes
+  cx.fillStyle='#5d4037';cx.beginPath();cx.arc(-2,-20,19,Math.PI*1.05,Math.PI*1.95);cx.fill();
+  cx.fillStyle='#222';cx.beginPath();cx.arc(5,-14,2.8,0,Math.PI*2);cx.arc(13,-14,2.8,0,Math.PI*2);cx.fill();
+  cx.strokeStyle='#5d3600';cx.lineWidth=2;cx.beginPath();cx.arc(8,-8,5,0.1,Math.PI-0.2);cx.stroke();
+  // Wizard Hat
+  cx.fillStyle='#1565c0';cx.strokeStyle='#0d2e5c';cx.lineWidth=3;
+  cx.beginPath();cx.ellipse(0,-27,28,7,0,0,Math.PI*2);cx.fill();cx.stroke();
+  cx.beginPath();cx.moveTo(-18,-28);cx.lineTo(2,-66);cx.lineTo(18,-28);cx.closePath();cx.fill();cx.stroke();
+  cx.fillStyle='#ffd54f';cx.font='bold 14px sans-serif';cx.fillText('★',-5,-38);
+  // Magic Wand
+  cx.strokeStyle='#8d6e63';cx.lineWidth=5;cx.lineCap='round';
+  cx.beginPath();cx.moveTo(16,12);cx.lineTo(44,-14);cx.stroke();
+  cx.fillStyle='#fff176';cx.shadowColor='#ffd54f';cx.shadowBlur=14;
+  cx.beginPath();cx.arc(46,-16,8+Math.sin(t/180)*2,0,Math.PI*2);cx.fill();
+  cx.shadowBlur=0;
+  cx.restore();
+}
+
+function drawPet(x,y,pet,lv,t){
+  const stage=petStage(lv), sc=stage===2?1.22:stage===1?1.1:0.96;
+  const bob=Math.sin(t/220+1)*4;
+  cx.save();cx.translate(x,y+bob);cx.scale(sc,sc);
+  // Shadow
+  cx.fillStyle='rgba(0,0,0,0.32)';cx.beginPath();cx.ellipse(0,48-bob/sc,28,9,0,0,Math.PI*2);cx.fill();
+  // Aura if evolved
+  if(stage>=2){
+    cx.strokeStyle='#ffe082';cx.lineWidth=2.5;cx.globalAlpha=.65;
+    cx.beginPath();cx.arc(0,4,46+Math.sin(t/200)*3,0,Math.PI*2);cx.stroke();
+    cx.globalAlpha=1;
+  }
+  // Wings for stage 1+
+  if(stage>=1){
+    const fl=Math.sin(t/140)*8;
+    cx.fillStyle=pet.belly;cx.strokeStyle='#3a2200';cx.lineWidth=2.5;
+    cx.beginPath();cx.moveTo(-14,4);cx.quadraticCurveTo(-48,-24+fl,-36,12);cx.closePath();cx.fill();cx.stroke();
+  }
+  // Tail with elemental glow
+  cx.strokeStyle=pet.color;cx.lineWidth=8;cx.lineCap='round';
+  cx.beginPath();cx.moveTo(-18,22);cx.quadraticCurveTo(-40,18,-36,0);cx.stroke();
+  cx.fillStyle='#ffd54f';cx.beginPath();cx.arc(-36,-2,7+Math.sin(t/150)*2,0,Math.PI*2);cx.fill();
+  // Body
+  cx.fillStyle=pet.color;cx.strokeStyle='#3a2200';cx.lineWidth=3;
+  cx.beginPath();cx.ellipse(0,22,22,20,0,0,Math.PI*2);cx.fill();cx.stroke();
+  cx.fillStyle=pet.belly;cx.beginPath();cx.ellipse(5,24,12,13,0,0,Math.PI*2);cx.fill();
+  // Head
+  cx.fillStyle=pet.color;cx.beginPath();cx.arc(6,-8,19,0,Math.PI*2);cx.fill();cx.stroke();
+  // Ears / Horns
+  cx.beginPath();cx.moveTo(-6,-22);cx.lineTo(-10,-36);cx.lineTo(2,-25);cx.closePath();cx.fill();cx.stroke();
+  cx.beginPath();cx.moveTo(12,-24);cx.lineTo(18,-37);cx.lineTo(22,-20);cx.closePath();cx.fill();cx.stroke();
+  // Crown for stage 2
+  if(stage>=2){
+    cx.fillStyle='#ffd54f';cx.beginPath();cx.moveTo(-2,-26);cx.lineTo(2,-38);cx.lineTo(7,-30);cx.lineTo(12,-38);cx.lineTo(16,-26);cx.closePath();cx.fill();cx.stroke();
+  }
+  // Cute face
+  cx.fillStyle='#222';cx.beginPath();cx.arc(10,-10,3.2,0,Math.PI*2);cx.arc(19,-10,3.2,0,Math.PI*2);cx.fill();
+  cx.fillStyle='#fff';cx.beginPath();cx.arc(11,-11,1.2,0,Math.PI*2);cx.arc(20,-11,1.2,0,Math.PI*2);cx.fill();
+  cx.strokeStyle='#3a2200';cx.lineWidth=2.2;cx.beginPath();cx.arc(14,-3,4.5,0.1,Math.PI-0.1);cx.stroke();
+  cx.restore();
+}
+
+function drawMonster(x,y,mon,t,hurt){
+  const isBoss=!!mon.boss;
+  const sc=isBoss?1.35:1.0;
+  const sq=Math.sin(t/260)*0.05;
+  cx.save();
+  cx.translate(x+(hurt>0?Math.sin(t/22)*9:0),y);
+  cx.scale(sc*(1+sq),sc*(1-sq));
+
+  // Shadow
+  cx.fillStyle='rgba(0,0,0,0.34)';cx.beginPath();cx.ellipse(0,52,50,13,0,0,Math.PI*2);cx.fill();
+
+  cx.strokeStyle='#2a1236';cx.lineWidth=3.5;
+  if(mon.kind==='slime'){
+    const sg=cx.createRadialGradient(-12,-14,8,0,10,58);
+    sg.addColorStop(0,mon.accent);sg.addColorStop(.5,mon.color);sg.addColorStop(1,'#3a1250');
+    cx.fillStyle=sg;
+    cx.beginPath();
+    cx.moveTo(-48,46);
+    cx.bezierCurveTo(-56,-12,-32,-44,0,-44);
+    cx.bezierCurveTo(32,-44,56,-12,48,46);
+    cx.quadraticCurveTo(0,56,-48,46);
+    cx.fill();cx.stroke();
+    // Glossy highlight
+    cx.fillStyle='rgba(255,255,255,0.38)';
+    cx.beginPath();cx.ellipse(-18,-18,12,7,-0.5,0,Math.PI*2);cx.fill();
+  }else if(mon.kind==='shroom'){
+    cx.fillStyle='#fff3e0';cx.beginPath();cx.roundRect(-22,2,44,44,12);cx.fill();cx.stroke();
+    cx.fillStyle=mon.color;cx.beginPath();cx.arc(0,4,46,Math.PI,0);cx.closePath();cx.fill();cx.stroke();
+    cx.fillStyle=mon.accent;
+    [[-22,-16,8],[16,-20,10],[0,-30,7]].forEach(([px,py,pr])=>{cx.beginPath();cx.arc(px,py,pr,0,Math.PI*2);cx.fill()});
+  }else if(mon.kind==='golem'){
+    cx.fillStyle=mon.color;
+    cx.beginPath();cx.roundRect(-42,-36,84,82,18);cx.fill();cx.stroke();
+    cx.fillStyle=mon.accent;cx.globalAlpha=.4;
+    cx.beginPath();cx.moveTo(-26,-24);cx.lineTo(10,-12);cx.lineTo(-4,14);cx.fill();
+    cx.globalAlpha=1;
+  }else{
+    // wisp / cosmic wizard
+    const wg=cx.createRadialGradient(0,-8,6,0,0,50);
+    wg.addColorStop(0,mon.accent);wg.addColorStop(.6,mon.color);wg.addColorStop(1,'#0d2638');
+    cx.fillStyle=wg;
+    cx.beginPath();cx.arc(0,-6,42,0,Math.PI*2);cx.fill();cx.stroke();
+    cx.beginPath();cx.moveTo(-36,12);cx.lineTo(-22,48);cx.lineTo(0,32);cx.lineTo(22,48);cx.lineTo(36,12);cx.fill();
+  }
+
+  // Crown for Boss!
+  if(isBoss){
+    cx.fillStyle='#ffd54f';cx.strokeStyle='#8a5600';cx.lineWidth=2.5;
+    cx.beginPath();cx.moveTo(-22,-40);cx.lineTo(-26,-64);cx.lineTo(-10,-52);cx.lineTo(0,-70);cx.lineTo(10,-52);cx.lineTo(26,-64);cx.lineTo(22,-40);cx.closePath();cx.fill();cx.stroke();
+    cx.fillStyle='#e91e63';cx.beginPath();cx.arc(0,-48,4.5,0,Math.PI*2);cx.fill();
+  }
+
+  // Expressive Eyes
+  if(hurt>0){
+    cx.strokeStyle='#fff';cx.lineWidth=4;
+    cx.beginPath();cx.moveTo(-22,-6);cx.lineTo(-10,4);cx.moveTo(-10,-6);cx.lineTo(-22,4);cx.stroke();
+    cx.beginPath();cx.moveTo(8,-6);cx.lineTo(20,4);cx.moveTo(20,-6);cx.lineTo(8,4);cx.stroke();
+  }else{
+    cx.fillStyle='#fff';cx.beginPath();cx.arc(-15,0,11,0,Math.PI*2);cx.arc(14,0,11,0,Math.PI*2);cx.fill();cx.stroke();
+    cx.fillStyle='#2a1236';cx.beginPath();cx.arc(-17,1,5.5,0,Math.PI*2);cx.arc(12,1,5.5,0,Math.PI*2);cx.fill();
+    cx.fillStyle='#fff';cx.beginPath();cx.arc(-19,-1,2.2,0,Math.PI*2);cx.arc(10,-1,2.2,0,Math.PI*2);cx.fill();
+    // Cute mouth
+    cx.fillStyle='#3a1236';cx.beginPath();cx.arc(-1,16,9,0,Math.PI);cx.fill();
+  }
+  cx.restore();
+}
+
+function drawHUDbars(){
+  const pet=PET_MAP[D.activePet], plv=D.petLv[pet.id]||1;
+  const enc=run.encounters[run.encIdx];
+
+  // Player & Pet HUD (Top Left)
+  cx.save();
+  cx.fillStyle='rgba(12,30,24,0.82)';cx.strokeStyle='#f7c948';cx.lineWidth=3;
+  cx.beginPath();cx.roundRect(16,14,250,64,14);cx.fill();cx.stroke();
+  cx.fillStyle='#ffe082';cx.font='900 14px Nunito,sans-serif';
+  cx.fillText(`🧙 Pháp sư Lv.${D.wizLv} & ${pet.el} Lv.${plv}`,28,35);
+  // HP bar
+  cx.fillStyle='#1b2e28';cx.beginPath();cx.roundRect(28,44,224,20,10);cx.fill();
+  const pw=Math.max(0,run.pDispHp/run.pMax)*220;
+  cx.fillStyle=run.pDispHp/run.pMax>.35?'#4caf50':'#ef5350';
+  cx.beginPath();cx.roundRect(30,46,pw,16,8);cx.fill();
+  cx.fillStyle='#fff';cx.font='900 12px Nunito,sans-serif';cx.textAlign='center';
+  cx.fillText(`HP ${Math.ceil(run.pDispHp)} / ${run.pMax}`,140,58);
+
+  // Enemy HUD (Top Right)
+  cx.textAlign='left';
+  cx.fillStyle='rgba(36,12,30,0.82)';cx.strokeStyle=enc.boss?'#ff7043':'#f7c948';cx.lineWidth=3;
+  cx.beginPath();cx.roundRect(880-270,14,254,64,14);cx.fill();cx.stroke();
+  cx.fillStyle=enc.boss?'#ffab91':'#ffe082';cx.font='900 14px Nunito,sans-serif';
+  cx.fillText(`${enc.mon.el} ${enc.mon.name}`,880-256,35);
+  cx.fillStyle='#2b1424';cx.beginPath();cx.roundRect(880-256,44,224,20,10);cx.fill();
+  const ew=Math.max(0,run.eDispHp/run.eMax)*220;
+  cx.fillStyle=enc.boss?'#e53935':'#ab47bc';
+  cx.beginPath();cx.roundRect(880-254,46,ew,16,8);cx.fill();
+  cx.fillStyle='#fff';cx.font='900 12px Nunito,sans-serif';cx.textAlign='center';
+  cx.fillText(`HP ${Math.ceil(run.eDispHp)} / ${run.eMax}`,880-144,58);
+  cx.restore();
+}
+
+function battleLoop(now){
+  if(cur!=='play')return;
+  const enc=run.encounters[run.encIdx];
+  const pet=PET_MAP[D.activePet], plv=D.petLv[pet.id]||1;
+
+  // Smooth HP interpolation
+  run.pDispHp+=(run.pHp-run.pDispHp)*0.14;
+  run.eDispHp+=(run.eHp-run.eDispHp)*0.14;
+  B.pLunge*=0.86;B.eLunge*=0.86;B.pHurt*=0.88;B.eHurt*=0.88;B.shake*=0.84;B.flash*=0.86;
+
+  cx.save();
+  if(B.shake>0.4)cx.translate((Math.random()-.5)*B.shake,(Math.random()-.5)*B.shake);
+  drawArenaBg(now,run.W.theme);
+
+  // Characters
+  const pShift=B.pLunge*32-(B.pHurt>0.2?Math.sin(now/20)*6:0);
+  const eShift=-B.eLunge*36;
+  drawWizard(135+pShift*0.4,222,now);
+  drawPet(242+pShift,235,pet,plv,now);
+  drawMonster(670+eShift,220,enc.mon,now,B.eHurt);
+
+  // Projectile Spell
+  if(B.proj){
+    const p=B.proj;p.u+=0.055;
+    p.x=lerp(p.sx,p.tx,p.u);
+    p.y=lerp(p.sy,p.ty,p.u)-Math.sin(Math.PI*p.u)*48;
+    spawnPart(p.x,p.y,p.el.c,2.2);
+    cx.save();
+    cx.shadowColor=p.el.c;cx.shadowBlur=22;
+    cx.fillStyle=p.el.c2;cx.beginPath();cx.arc(p.x,p.y,18,0,Math.PI*2);cx.fill();
+    cx.fillStyle=p.el.c;cx.beginPath();cx.arc(p.x,p.y,12,0,Math.PI*2);cx.fill();
+    cx.font='22px sans-serif';cx.textAlign='center';cx.textBaseline='middle';
+    cx.fillText(p.el.i,p.x,p.y);
+    cx.restore();
+    if(p.u>=1){const fn=p.onImpact;B.proj=null;fn&&fn();}
+  }
+
+  // Particles
+  B.parts=B.parts.filter(p=>p.life>0.03);
+  B.parts.forEach(p=>{
+    p.x+=p.vx;p.y+=p.vy;p.vy+=0.1;p.life*=0.93;
+    cx.globalAlpha=p.life;cx.fillStyle=p.col;
+    cx.beginPath();cx.arc(p.x,p.y,p.r*p.life,0,Math.PI*2);cx.fill();
+  });
+  cx.globalAlpha=1;
+
+  // Floating combat numbers
+  B.floats=B.floats.filter(f=>f.life>0.03);
+  B.floats.forEach(f=>{
+    f.y-=1.1;f.life-=0.018;
+    cx.save();cx.globalAlpha=Math.min(1,f.life*1.4);
+    cx.font='900 22px Nunito,sans-serif';cx.textAlign='center';
+    cx.strokeStyle='#221000';cx.lineWidth=5;cx.strokeText(f.text,f.x,f.y);
+    cx.fillStyle=f.col;cx.fillText(f.text,f.x,f.y);
+    cx.restore();
+  });
+
+  // Impact flash
+  if(B.flash>0.04){
+    cx.fillStyle=B.flashCol;cx.globalAlpha=B.flash*0.35;cx.fillRect(0,0,880,350);cx.globalAlpha=1;
+  }
+
+  drawHUDbars();
+  cx.restore();
+  raf=requestAnimationFrame(battleLoop);
+}
+
+/* ============ BỘ SƯU TẬP THÚ CƯNG & HUY HIỆU ============ */
+function petsView(){
+  app.innerHTML=`
+  <div class="topbar">
+    <button class="btn sm" id="bk">⬅ Học Viện</button>
+    <b style="font-size:19px;color:#ffe082">🐾 Khu Vườn Thú Cưng & Huy Hiệu</b>
+    <div class="chips"><span class="chip">💎 ${D.gems} Ngọc</span><span class="chip">🧪 ${D.potions} Bình máu</span></div>
+  </div>
+
+  <div class="panelw">
+    <h3>Thú cưng đồng hành (${D.ownedPets.length}/${PETS.length})</h3>
+    <div class="pet-grid">
+      ${PETS.map(p=>{
+        const own=D.ownedPets.includes(p.id);
+        const lv=D.petLv[p.id]||1, xp=D.petXp[p.id]||0, need=xpNeed(lv);
+        const active=D.activePet===p.id;
+        return `<div class="pet-card ${active?'active':''} ${own?'':'locked'}">
+          ${petSVG(p,lv)}
+          <div style="font-weight:900;font-size:16px">${p.el} ${own?p.stages[petStage(lv)]:p.name}</div>
+          <span class="pet-stage-tag">${own?`Cấp ${lv} · XP ${xp}/${need}`:`Hệ ${p.elName}`}</span>
+          <small style="color:#6d4c41;line-height:1.3">${p.desc}</small>
+          <div style="margin-top:auto;display:flex;gap:6px;flex-wrap:wrap;justify-content:center;padding-top:6px">
+            ${own
+              ? `${active?'<span style="color:#2e7d32;font-weight:900;font-size:14px">✔ Đang đồng hành</span>':`<button class="btn sm green use-pet" data-id="${p.id}">Chọn đi đánh</button>`}
+                 <button class="btn sm blue feed-pet" data-id="${p.id}">🍬 Kẹo +25XP (15💎)</button>`
+              : `<button class="btn sm buy-pet" data-id="${p.id}">💎 Mở khóa (${p.cost})</button>`}
+          </div>
+        </div>`;
+      }).join('')}
+    </div>
+    <div style="margin-top:14px;padding-top:12px;border-top:2px dashed #e0cfa9;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px">
+      <div><b>🧪 Bình Máu Phép Thuật</b> (hồi +40 HP trong trận đấu Boss, tối đa 5 bình)</div>
+      <button class="btn sm purple" id="buyPot">Mua 1 bình máu (20💎)</button>
+    </div>
+  </div>
+
+  <div class="panelw">
+    <h3>🏅 Huy hiệu thành tích (${D.badges.length}/${BADGES.length})</h3>
+    <div class="badges-grid">
+      ${BADGES.map(b=>`<div class="bcard ${D.badges.includes(b.id)?'on':'lock'}"><div style="font-size:32px">${b.i}</div><div>${b.n}</div><small style="color:#6d4c41">${b.t}</small></div>`).join('')}
+    </div>
+  </div>`;
+
+  $('#bk').onclick=()=>go('home');
+  document.querySelectorAll('.use-pet').forEach(b=>b.onclick=()=>{D.activePet=b.dataset.id;save();sfx('cast');petsView()});
+  document.querySelectorAll('.feed-pet').forEach(b=>b.onclick=()=>{
+    if(D.gems<15){toast('Chưa đủ 15 Ngọc! Hãy đi giải Toán thêm nhé.');sfx('bad');return;}
+    D.gems-=15;
+    const pid=b.dataset.id, prev=D.activePet;
+    D.activePet=pid;addRewards(0,25);D.activePet=prev;
+    save();petsView();
+  });
+  document.querySelectorAll('.buy-pet').forEach(b=>b.onclick=()=>{
+    const p=PET_MAP[b.dataset.id];
+    if(D.gems<p.cost){toast('Cần '+p.cost+' Ngọc (hoặc hạ Boss để thu phục miễn phí)!');sfx('bad');return;}
+    D.gems-=p.cost;D.ownedPets.push(p.id);D.petLv[p.id]=1;D.petXp[p.id]=0;D.activePet=p.id;
+    checkBadges();sfx('lvl');toast('🎉 Đã đón '+p.name+' về đội!');petsView();
+  });
+  $('#buyPot').onclick=()=>{
+    if(D.potions>=5){toast('Túi bình máu đã đầy (5/5)!');return;}
+    if(D.gems<20){toast('Cần 20 Ngọc để mua bình máu!');sfx('bad');return;}
+    D.gems-=20;D.potions++;save();sfx('heal');petsView();
+  };
+}
+
+/* ============ KHU RỪNG ÔN LUYỆN (CÂU SAI) ============ */
+function cave(){
+  const list=shuffle(D.cave.slice());
+  app.innerHTML=`
+  <div class="topbar">
+    <button class="btn sm" id="bk">⬅ Học Viện</button>
+    <b style="font-size:19px;color:#ffe082">🔮 Khu Rừng Ôn Luyện (Slime Lỗi Sai)</b>
+    <span class="chip">💎 ${D.gems} Ngọc</span>
+  </div>
+  <div style="text-align:center;padding:12px 0">
+    <div id="cmon" style="font-size:84px;transition:transform .2s">👾</div>
+    <div id="clbl" style="font-weight:900;color:#ffe082;font-size:16px"></div>
+  </div>
+  <div class="spell-card" id="panel"></div>`;
+  $('#bk').onclick=()=>go('home');
+
+  const nxt=()=>{
+    busy=false;
+    if(!list.length){
+      $('#cmon').textContent='🏆';
+      $('#clbl').textContent='Khu rừng đã sạch bóng Slime Lỗi Sai!';
+      $('#panel').innerHTML=`<div class="q-text">${D.slain?'Xuất sắc! Bé đã giải quyết sạch các câu từng làm sai rồi!':'Tuyệt vời! Chưa có câu nào sai cần ôn lại. Hãy tiếp tục phiêu lưu nhé!'}</div><div class="q-foot"><button class="btn green" id="hm">Về Học Viện</button></div>`;
+      $('#hm').onclick=()=>go('home');
+      return;
+    }
+    const q=QMAP[list.shift()];
+    $('#cmon').textContent='👾';
+    $('#clbl').textContent=`Còn ${list.length+1} Slime Lỗi Sai đang chờ bé hóa giải!`;
+    showSpellQ(q,{
+      right(info){
+        D.cave=D.cave.filter(x=>x!==q.id);D.slain++;
+        addRewards(10,15);record(q,info.first);
+        sfx('crit');$('#cmon').textContent='✨';
+        setTimeout(nxt,1500);
+      },
+      wrong(info){
+        sfx('bad');
+        if(info.n>=1&&st.hints===0)showHint();
+        $('#fb').innerHTML='Chưa đúng rồi, xem gợi ý rồi thử lại nhé! '+(info.n>=2?q.e:'');
+      }
+    },{prompt:'Hóa giải Slime Lỗi Sai bằng đáp án đúng! (+10💎 +15 XP)'});
+  };
+  nxt();
+}
+
+/* ============ GÓC BỐ MẸ ============ */
+function parent(){
+  const ws=WORLDS.map((w,i)=>{
+    let ok=0,bad=0;
+    w.qs.forEach(q=>{const s=D.stats[q.id];if(s){ok+=s.ok;bad+=s.bad}});
+    return `<tr><td><b>${w.name}</b>: ${w.title}</td><td>${starsStr(D.stars['w'+i]||0)}</td><td>${ok+bad?Math.round(100*ok/(ok+bad))+'% ('+ok+'/'+(ok+bad)+')':'Chưa học'}</td></tr>`;
+  }).join('');
+  const days=[];
+  for(let k=6;k>=0;k--){
+    const d=new Date(Date.now()-k*864e5).toISOString().slice(0,10);
+    days.push([d.slice(5),Math.round((D.days[d]||0)/60)]);
+  }
+  const weak=Object.entries(D.stats).filter(([k,s])=>s.bad>0).sort((a,b)=>b[1].bad-a[1].bad).slice(0,6);
+
+  app.innerHTML=`
+  <div class="topbar">
+    <button class="btn sm" id="bk">⬅ Học Viện</button>
+    <b style="font-size:19px;color:#ffe082">👨‍👩‍👦 Góc Bố Mẹ</b>
+    <span></span>
+  </div>
+  <div class="panelw"><h3>📊 Kết quả học tập theo vùng đất (đúng ngay lần đầu)</h3><table><tr><th>Chủ đề Toán 3</th><th>Sao</th><th>Tỉ lệ đúng</th></tr>${ws}</table></div>
+  <div class="panelw"><h3>⏱️ Thời gian luyện tập 7 ngày gần đây (phút)</h3>${days.map(([d,m])=>`<div style="display:inline-block;text-align:center;margin-right:10px"><div class="bar" style="height:${Math.min(90,m*3)+6}px"></div><br><small>${d}<br><b>${m}'</b></small></div>`).join('')}</div>
+  <div class="panelw"><h3>🎯 Các câu bé hay nhầm</h3>${weak.length?'<table>'+weak.map(([k,s])=>`<tr><td>${QMAP[k].q}</td><td>sai ${s.bad} lần</td><td>sách tr.${QMAP[k].p}</td></tr>`).join('')+'</table>':'Chưa có câu sai nào!'}<p>Hiện còn <b>${D.cave.length}</b> câu trong Khu Rừng Ôn Luyện.</p></div>
+  <div class="panelw"><h3>⏰ Giới hạn thời gian mỗi ngày</h3><select id="lim">${[0,15,20,30,45,60].map(m=>`<option value="${m}" ${D.limit===m?'selected':''}>${m?m+' phút':'Không giới hạn'}</option>`).join('')}</select> <small style="margin-left:8px">Hôm nay đã học ${Math.round(secToday()/60)} phút.</small></div>
+  <div class="panelw"><h3>⚙️ Quản lý dữ liệu</h3><button class="btn red sm" id="rs">Xóa toàn bộ tiến độ</button></div>`;
+
+  $('#bk').onclick=()=>go('home');
+  $('#lim').onchange=e=>{D.limit=+e.target.value;save()};
+  $('#rs').onclick=()=>{if(confirm('Xóa toàn bộ Ngọc, Thú cưng và tiến độ học?')){D=def();save();go('home')}};
+}
+
+go('home');
+</script>
+</body>
+</html>
