@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tí xếp hộp gấu – phép chia có dư</title>
+<meta name="claude:search" content="Trò chơi Toán lớp 3 về phép chia có dư. Người chơi kéo gấu bông vào hộp, đếm số hộp đầy và số còn dư. Hình khối 3D nhiều màu, giống game xây dựng khối.">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#1b2a35;font-family:"Montserrat","Avenir Next",Arial,sans-serif;font-weight:800}
+#rot{display:none;position:fixed;inset:0;z-index:999;background:#1b2a35;color:#fff;font-size:26px;text-align:center;align-items:center;justify-content:center;padding:30px}
+@media (orientation:portrait) and (max-width:1100px){#rot{display:flex}}
+img{-webkit-touch-callout:none}
+#stage{position:fixed;left:50%;top:50%;width:1600px;height:900px;transform-origin:0 0;user-select:none;-webkit-user-select:none;touch-action:none}
+#stage>img,.spr{position:absolute;-webkit-user-drag:none}
+.spr{display:block}
+.bear{cursor:grab;transition:left .35s,top .35s,width .35s,height .35s;filter:drop-shadow(0 6px 4px #0006)}
+.bear.drag{transition:none;cursor:grabbing}
+.pop{animation:pop .35s}@keyframes pop{0%{transform:translateY(-60px);opacity:0}100%{transform:none;opacity:1}}
+.shake{animation:shake .4s}@keyframes shake{25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
+.jump{animation:jump .7s 4}@keyframes jump{50%{transform:translateY(-70px)}}
+.label{position:absolute;transform:translate(-50%,-50%);font-size:24px;color:#1b2a35;pointer-events:none;z-index:240;white-space:nowrap}
+.label.full{color:#138a3b;font-size:30px}
+#board{position:absolute;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;text-align:center;line-height:1.35}
+#board b{font-size:54px}#board span{font-size:31px;color:#80e5ff}
+button{font:inherit;cursor:pointer;color:#fff;border:4px solid #111;border-radius:18px;text-shadow:2px 2px 0 #000;box-shadow:inset 0 -8px 0 #0004}
+button:active{transform:translateY(3px)}
+#bar{position:absolute;left:0;right:0;bottom:12px;display:flex;justify-content:center;gap:22px;z-index:300}
+#bar button{font-size:28px;height:76px;padding:0 34px 6px}
+#bar button:disabled{filter:grayscale(1);opacity:.6;cursor:default}
+#top{position:absolute;right:18px;top:14px;display:flex;gap:10px;z-index:300}
+#top button{width:64px;height:64px;background:#1b2a35cc;font-size:28px;border-radius:32px}
+#msg{position:absolute;left:18px;top:18px;width:440px;z-index:300;background:#121215d9;color:#fff;border-radius:16px;padding:16px 20px;font-size:23px;line-height:1.4}
+#left{position:absolute;z-index:260;background:#1b2a35;color:#4bff7a;font-size:36px;padding:8px 30px;border-radius:8px;transform:translate(-50%,-100%);display:none}
+#panel{position:absolute;left:50%;top:250px;transform:translateX(-50%);z-index:400;width:720px;background:#fff;color:#1b2a35;border:5px solid #111;border-radius:24px;padding:22px 26px;text-align:center;display:none;box-shadow:0 20px 50px #0008}
+#panel h2{margin:0 0 14px;font-size:30px}#panel p{font-size:24px;margin:12px 0 8px}
+.nums button{width:74px;height:70px;margin:0 6px;font-size:32px;background:#1f9bf0}
+.nums button.sel{background:#2fbf4a;outline:5px solid #ffd21f}
+.wide{display:block;width:100%;margin-top:12px;min-height:66px;font-size:23px;background:#1f9bf0}
+.go{margin-top:18px;font-size:28px;padding:10px 40px 16px;background:#2fbf4a}
+#note{min-height:30px;font-size:22px;color:#c4281c;margin-top:10px}
+.conf{position:absolute;width:14px;height:22px;top:-30px;z-index:500;animation:fall linear forwards;pointer-events:none}
+@keyframes fall{to{transform:translateY(960px) rotate(720deg)}}
+</style>
+</head>
+<body>
+<div id="rot">🔄 Tí xoay ngang iPad để chơi nhé!</div>
+<div id="stage">
+ <img src="img/bg.png" style="left:0;top:0" width="1600" height="900" alt="">
+ <div id="board"></div>
+ <div id="left"></div>
+ <div id="msg"></div>
+ <div id="top"><button id="say" title="Đọc đề">🗣</button><button id="snd" title="Bật/tắt âm thanh">🔊</button><button id="again" title="Chơi lại">↻</button></div>
+ <div id="panel"></div>
+ <div id="bar">
+  <button id="hint" style="background:#1f9bf0">💡 Gợi ý</button>
+  <button id="newbox" style="background:#f5a623">📦 Lấy hộp mới</button>
+  <button id="done" style="background:#2fbf4a">✔ Xếp xong!</button>
+ </div>
+</div>
+<script src="layout.js"></script>
+<script>
+const N=17, CAP=5, L=window.LAYOUT, $=s=>document.querySelector(s), stage=$('#stage');
+let bears=[], boxes=[], count=0, solved=false, muted=false, scale=1, drag=null, AC;
+
+function fit(){scale=Math.min(innerWidth/1600,innerHeight/900);stage.style.transform=`scale(${scale}) translate(-50%,-50%)`}
+addEventListener('resize',fit);fit();
+
+function el(tag,cls,parent){const e=document.createElement(tag);if(cls)e.className=cls;(parent||stage).appendChild(e);return e}
+function img(name,r,z,cls){const e=el('img','spr '+(cls||''));e.src=`img/${name}.png`;e.alt='';Object.assign(e.style,{left:r.x+'px',top:r.y+'px',width:r.w+'px',height:r.h+'px',zIndex:z});return e}
+const ti=img('ti',L.ti,60);
+
+function tone(f,d,t='square',w=0){if(muted)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume();const o=AC.createOscillator(),g=AC.createGain(),at=AC.currentTime+w;o.type=t;o.frequency.value=f;g.gain.value=.05;o.connect(g);g.connect(AC.destination);o.start(at);g.gain.exponentialRampToValueAtTime(.001,at+d);o.stop(at+d)}catch(e){}}
+const sfx={put(){tone(520,.09,'triangle')},full(){[523,659,784].forEach((f,i)=>tone(f,.15,'square',i*.09))},no(){tone(200,.25,'sawtooth')},win(){[523,659,784,1047,784,1047].forEach((f,i)=>tone(f,.2,'square',i*.12))}};
+function msg(t){const m=$('#msg');m.innerHTML=t;m.classList.remove('pop');void m.offsetWidth;m.classList.add('pop')}
+
+/* Vị trí của gấu: trên băng chuyền (chỗ cố định) hoặc trong hộp */
+function place(b){
+ const [x,y,s]=b.box===null?L.belt[b.home]:L.boxes[b.box].slots[b.slot];
+ const ax=L.bearAnchor[0]-L.bear.x, ay=L.bearAnchor[1]-L.bear.y;
+ Object.assign(b.el.style,{left:(x-ax*s)+'px',top:(y-ay*s)+'px',width:(L.bear.w*s)+'px',height:(L.bear.h*s)+'px',
+  zIndex:b.box===null?(b.home<9?100:110):(b.slot<3?210:220)});
+}
+const inBox=i=>bears.filter(b=>b.box===i);
+const onBelt=()=>bears.filter(b=>b.box===null).length;
+function labels(){boxes.forEach((bx,i)=>{const n=inBox(i).length;bx.label.textContent=n===CAP?'5 ✔':n+' / 5';bx.label.classList.toggle('full',n===CAP)})}
+
+function addBox(){
+ if(count>=L.boxes.length){msg('Hết hộp rồi! Con xếp vào các hộp đang có nhé.');sfx.no();return}
+ const d=L.boxes[count], back=img(`box${count}-back`,d.back,200,'pop'), front=img(`box${count}-front`,d.front,230,'pop'), label=el('div','label');
+ label.style.left=d.label[0]+'px';label.style.top=d.label[1]+'px';
+ boxes.push({back,front,label});count++;sfx.put();labels();
+}
+function put(b,i){
+ const used=inBox(i).map(x=>x.slot);
+ if(used.length>=CAP){msg('Hộp này đủ <b>5 bạn</b> rồi!');boxes[i].front.classList.remove('shake');void boxes[i].front.offsetWidth;boxes[i].front.classList.add('shake');sfx.no();return false}
+ b.box=i;b.slot=[0,1,2,3,4].find(s=>!used.includes(s));place(b);labels();
+ if(used.length+1===CAP){sfx.full();msg(`Đầy một hộp rồi! Trên băng chuyền còn <b>${onBelt()}</b> bạn.`)}else sfx.put();
+ return true;
+}
+function takeOut(b){b.box=null;place(b);labels();sfx.put()}
+
+/* Kéo thả hoặc bấm */
+function point(e){const r=stage.getBoundingClientRect();return{x:(e.clientX-r.left)/scale,y:(e.clientY-r.top)/scale}}
+function down(e,b){
+ if(solved||drag||$('#panel').style.display==='block')return;e.preventDefault();
+ const p=point(e);drag={b,p,dx:p.x-parseFloat(b.el.style.left),dy:p.y-parseFloat(b.el.style.top),moved:false,z:b.el.style.zIndex};
+ b.el.setPointerCapture(e.pointerId);
+}
+function move(e){
+ if(!drag)return;const p=point(e);
+ if(!drag.moved&&Math.hypot(p.x-drag.p.x,p.y-drag.p.y)<8)return;
+ drag.moved=true;drag.b.el.classList.add('drag');drag.b.el.style.zIndex=999;
+ drag.b.el.style.left=(p.x-drag.dx)+'px';drag.b.el.style.top=(p.y-drag.dy)+'px';
+}
+function up(e){
+ if(!drag)return;const {b,moved,z}=drag, p=point(e);drag=null;b.el.classList.remove('drag');b.el.style.zIndex=z;
+ if(!moved){ // bấm: gấu trên băng chuyền vào hộp còn chỗ; gấu trong hộp trở ra
+  if(b.box!==null){takeOut(b);return}
+  const i=boxes.findIndex((_,k)=>inBox(k).length<CAP);
+  if(i<0){msg(count?'Các hộp đều đầy. Con bấm <b>Lấy hộp mới</b> nhé.':'Con bấm <b>📦 Lấy hộp mới</b> trước nhé!');sfx.no();return}
+  put(b,i);return;
+ }
+ const i=L.boxes.slice(0,count).findIndex(d=>p.x>d.back.x-10&&p.x<d.back.x+d.back.w+10&&p.y>d.back.y-90&&p.y<d.front.y+d.front.h+20);
+ if(i>=0&&i!==b.box){if(!put(b,i))place(b)}
+ else if(i<0&&b.box!==null)takeOut(b);
+ else place(b);
+}
+
+/* Đề bài và kết thúc */
+function board(){$('#board').innerHTML=solved?'<b>17 : 5 = 3 (dư 2)</b><span>3 hộp đầy, dư 2 bạn gấu</span>':'<b>17 bạn gấu</b><span>Mỗi hộp xếp đúng 5 bạn</span>';
+ Object.assign($('#board').style,{left:L.board.x+'px',top:L.board.y+'px',width:L.board.w+'px',height:L.board.h+'px'})}
+function hint(){
+ const belt=onBelt(), partial=boxes.findIndex((_,i)=>inBox(i).length>0&&inBox(i).length<CAP);
+ if(!count)msg('💡 Bấm <b>Lấy hộp mới</b>, rồi kéo từng bạn gấu vào hộp.');
+ else if(partial>=0&&belt>0)msg(`💡 Hộp đang xếp dở còn thiếu <b>${CAP-inBox(partial).length}</b> bạn nữa mới đầy.`);
+ else if(belt>=CAP)msg(`💡 Còn <b>${belt}</b> bạn, nhiều hơn 5. Vẫn đóng thêm được hộp!`);
+ else if(partial>=0)msg('💡 Hộp chưa đủ 5 bạn thì không tính. Bấm vào gấu trong hộp đó để đưa ra.');
+ else msg(`💡 Còn <b>${belt}</b> bạn, ít hơn 5. Bấm <b>Xếp xong!</b>`);
+}
+function done(){
+ const sizes=boxes.map((_,i)=>inBox(i).length), part=sizes.find(n=>n>0&&n<CAP), belt=onBelt();
+ if(part!==undefined){
+  if(belt>0&&belt+part>=CAP){msg(`Có hộp mới được <b>${part}</b> bạn. Xếp thêm cho đầy đã nhé!`)}
+  else msg(`Có hộp chỉ có <b>${part}</b> bạn, chưa đủ 5 nên <b>không tính</b>. Bấm vào gấu trong hộp đó để đưa ra.`);
+  sfx.no();return}
+ if(belt>=CAP){msg(`Khoan đã! Còn <b>${belt}</b> bạn, vẫn đủ xếp thêm một hộp.`);sfx.no();return}
+ ask();
+}
+function ask(){
+ const pick={box:null,rem:null}, p=$('#panel');p.style.display='block';
+ const nums=k=>`<div class="nums" data-k="${k}">${[0,1,2,3,4,5].map(n=>`<button>${n}</button>`).join('')}</div>`;
+ p.innerHTML=`<h2>Con xếp xong rồi! Đếm xem nào:</h2><p>📦 Được mấy hộp đầy?</p>${nums('box')}<p>🧸 Còn dư mấy bạn?</p>${nums('rem')}<div id="note"></div><button class="go" id="ok">Trả lời</button>`;
+ p.querySelectorAll('.nums button').forEach(btn=>btn.onclick=()=>{const row=btn.parentNode;row.querySelectorAll('button').forEach(x=>x.classList.remove('sel'));btn.classList.add('sel');pick[row.dataset.k]=+btn.textContent;sfx.put()});
+ $('#ok').onclick=()=>{
+  if(pick.box===null||pick.rem===null){$('#note').textContent='Con chọn đủ hai số nhé.';return}
+  if(pick.box!==3||pick.rem!==2){$('#note').textContent=pick.box!==3?'Đếm lại số hộp có dấu ✔ nhé!':'Đếm lại các bạn còn trên băng chuyền nhé!';sfx.no();return}
+  why();
+ };
+}
+function why(){
+ const p=$('#panel');
+ p.innerHTML='<h2>Đúng rồi! 🎉 Câu cuối:</h2><p>Vì sao số dư không thể là 5?</p><div id="opts"></div><div id="note"></div>';
+ [['Vì 5 là số lẻ',0],['Vì còn 5 bạn thì xếp được thêm một hộp',1],['Vì băng chuyền ngắn quá',0]].forEach(([t,right])=>{
+  const b=el('button','wide',$('#opts'));b.textContent=t;
+  b.onclick=()=>{if(right)win();else{$('#note').textContent='Thử nghĩ: nếu còn 5 bạn thì con làm gì?';sfx.no()}};
+ });
+}
+function win(){
+ solved=true;$('#panel').style.display='none';board();ti.classList.add('jump');sfx.win();
+ const rest=bears.filter(b=>b.box===null).map(b=>L.belt[b.home]);
+ const tag=$('#left');tag.textContent='Dư 2';tag.style.display='block';
+ tag.style.left=rest.reduce((a,r)=>a+r[0],0)/rest.length+'px';tag.style.top=(Math.min(...rest.map(r=>r[1]))-95)+'px';
+ msg('🏆 Giỏi quá Tí! <b>17 : 5 = 3 (dư 2)</b><br>Số dư luôn <b>nhỏ hơn</b> số chia. Bấm ↻ để chơi lại.');
+ $('#hint').disabled=$('#newbox').disabled=$('#done').disabled=true;
+ for(let i=0;i<90;i++){const c=el('div','conf');c.style.left=Math.random()*1600+'px';c.style.background=['#f5cd30','#c4281c','#0d69ac','#4bff7a','#fff'][i%5];c.style.animationDuration=1.8+Math.random()*2+'s';c.style.animationDelay=Math.random()+'s';setTimeout(()=>c.remove(),5200)}
+}
+function start(){
+ stage.querySelectorAll('.bear,.label,.conf,img[src*="box"]').forEach(e=>e.remove());
+ bears=[];boxes=[];count=0;solved=false;drag=null;ti.classList.remove('jump');
+ $('#left').style.display=$('#panel').style.display='none';
+ $('#hint').disabled=$('#newbox').disabled=$('#done').disabled=false;
+ for(let i=0;i<N;i++){
+  const e=img('bear',{x:0,y:0,w:L.bear.w,h:L.bear.h},100,'bear'), b={el:e,home:i,box:null,slot:0};
+  e.onpointerdown=ev=>down(ev,b);e.onpointermove=move;e.onpointerup=up;e.onpointercancel=()=>{drag=null;e.classList.remove('drag');place(b)};
+  bears.push(b);place(b);
+ }
+ board();msg('Chào Tí! Có <b>17 bạn gấu</b> cần đóng hộp.<br>Mỗi hộp đúng <b>5 bạn</b>. Bấm <b>Lấy hộp mới</b> để bắt đầu!');
+}
+$('#newbox').onclick=addBox;$('#hint').onclick=hint;$('#done').onclick=done;$('#again').onclick=start;
+$('#snd').onclick=()=>{muted=!muted;$('#snd').textContent=muted?'🔇':'🔊'};
+$('#say').onclick=()=>{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance('Có mười bảy bạn gấu. Mỗi hộp xếp đúng năm bạn. Hỏi được mấy hộp, còn dư mấy bạn?');u.lang='vi-VN';speechSynthesis.speak(u)}catch(e){}};
+start();
+</script>
+</body>
+</html>
