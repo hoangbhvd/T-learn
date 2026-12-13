@@ -75,10 +75,10 @@ canvas.fx-layer{
 .actor.evolved-2 img{filter:drop-shadow(0 0 16px rgba(255,235,120,.95)) drop-shadow(0 6px 10px rgba(10,20,14,.45))}
 
 /* Battle Positioning */
-#actor-wizard{left:12.5%;bottom:25%;width:15.6%;animation:idleWizard 3.1s ease-in-out infinite}
-#actor-pet{left:27.5%;bottom:25.5%;width:16.2%;animation:idlePet 2.6s ease-in-out infinite}
-#actor-enemy{right:13.5%;bottom:25%;width:22.8%;animation:idleEnemy 2.5s ease-in-out infinite}
-#actor-enemy.sm-mon{width:18.8%;right:15.5%;bottom:26%}
+#actor-wizard{left:12.5%;bottom:37%;width:15.6%;animation:idleWizard 3.1s ease-in-out infinite}
+#actor-pet{left:27.5%;bottom:37.5%;width:16.2%;animation:idlePet 2.6s ease-in-out infinite}
+#actor-enemy{right:13.5%;bottom:37%;width:22.8%;animation:idleEnemy 2.5s ease-in-out infinite}
+#actor-enemy.sm-mon{width:18.8%;right:15.5%;bottom:38%}
 #actor-enemy.ice img{filter:hue-rotate(108deg) saturate(1.15) brightness(1.06) drop-shadow(0 6px 12px rgba(20,90,140,.45))}
 #actor-enemy.lava img{filter:hue-rotate(-20deg) saturate(1.5) brightness(1.04) drop-shadow(0 6px 14px rgba(180,45,0,.55))}
 #actor-enemy.cosmic img{filter:hue-rotate(205deg) saturate(1.3) brightness(1.08) drop-shadow(0 6px 14px rgba(80,40,180,.55))}
@@ -475,6 +475,32 @@ canvas.fx-layer{
 .psection{background:#fffdf7;border:2px solid #dfc693;border-radius:14px;padding:10px 12px;margin-bottom:10px}
 .psection h4{margin:0 0 8px;color:#5e340b;font-size:15px}
 
+.stage-shell.mode-battle .home-only{display:none}
+.play-next{position:absolute;right:2.5%;width:61%;top:70%;display:flex;justify-content:center}
+.play-next .wood-btn{font-size:clamp(14px,1.8vw,22px);padding:clamp(8px,1vw,14px) clamp(18px,3vw,36px);animation:pulseBtn 1.6s ease-in-out infinite}
+@keyframes pulseBtn{50%{transform:scale(1.05)}}
+.path{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:6px 0}
+.node{
+  width:118px;min-height:128px;border-radius:18px;border:4px solid #c69142;background:#fffdf7;color:#3d2410;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;
+  font-family:'Fredoka','Nunito',sans-serif;font-weight:700;box-shadow:0 5px 0 #a87429;position:relative;
+}
+.node:nth-child(even){margin-top:18px}
+.node img{height:56px;max-width:90px;object-fit:contain}
+.node .big{font-size:34px;line-height:1.3}
+.node .st{color:#f5a623;font-size:17px}
+.node.done{background:#e8f5e9;border-color:#2e7d32}
+.node.now{background:#fff3c4;animation:pulseBtn 1.4s ease-in-out infinite}
+.node.lock{opacity:.5;cursor:not-allowed;filter:grayscale(.8)}
+.chest{font-size:74px;background:none;border:none;cursor:pointer;animation:chestShake 1s ease-in-out infinite}
+@keyframes chestShake{0%,70%,100%{transform:rotate(0)}76%{transform:rotate(-9deg)}84%{transform:rotate(9deg)}92%{transform:rotate(-5deg)}}
+.next-btn{margin-left:8px;pointer-events:auto}
+.book{position:fixed;inset:0;z-index:100;background:#0b1f17;display:flex;flex-direction:column;padding:8px;gap:8px}
+.book iframe{flex:1;border:0;border-radius:14px;background:#fff;width:100%}
+.book .wood-btn{align-self:center;font-size:18px}
+.rotate-hint{display:none;font-size:18px;font-weight:900;color:#ffe98a;text-align:center;padding:14px}
+@media (orientation:portrait){.rotate-hint{display:block}}
+
 /* Toast notification */
 .toast-msg{
   position:absolute;top:13%;left:50%;transform:translateX(-50%);z-index:30;
@@ -551,9 +577,9 @@ canvas.fx-layer{
 
     <!-- Top-Right Gems, Stars, Streak, Audio -->
     <div class="resources-hud">
-      <div class="res-pill" title="Chuỗi ngày học liên tiếp"><span class="res-icon">🔥</span><span class="res-val" id="streak-val">1</span></div>
+      <div class="res-pill home-only" title="Chuỗi ngày học liên tiếp"><span class="res-icon">🔥</span><span class="res-val" id="streak-val">1</span></div>
       <div class="res-pill" title="Ngọc Phép Thuật"><span class="res-icon">💎</span><span class="res-val" id="gem-val">120</span></div>
-      <div class="res-pill" title="Tổng Sao đạt được"><span class="res-icon">⭐</span><span class="res-val" id="star-val">0</span></div>
+      <div class="res-pill home-only" title="Tổng Sao đạt được"><span class="res-icon">⭐</span><span class="res-val" id="star-val">0</span></div>
       <button class="icon-btn off" id="btn-music" title="Bật / Tắt nhạc nền du dương">🎵</button>
       <button class="icon-btn" id="btn-sound" title="Bật / Tắt hiệu ứng âm thanh">🔊</button>
     </div>
@@ -572,7 +598,10 @@ canvas.fx-layer{
         <div class="pmeta">XP: 0/40 · Tiến hóa ở Cấp 3 & 5</div>
       </div>
 
+      <div class="play-next"><button class="wood-btn emerald" id="btn-continue">▶ Chơi tiếp</button></div>
+
       <div class="hub-dock">
+        <button class="wood-btn" id="btn-quest">🎯 Nhiệm vụ</button>
         <button class="wood-btn emerald" id="btn-open-pets">🐾 Khu Vườn Thú (1/5)</button>
         <button class="wood-btn amethyst" id="btn-open-cave">🔮 Hang Ôn Luyện (0)</button>
         <button class="wood-btn sapphire" id="btn-open-parent">👨‍👩‍👦 Góc Bố Mẹ</button>
@@ -584,6 +613,7 @@ canvas.fx-layer{
       <div class="battle-top-center" id="battle-top-center">
         <button class="back-home-pill" id="btn-back-home">🗺️ Bản đồ</button>
         <div id="stage-pills" style="display:flex;gap:4px"></div>
+        <button class="back-home-pill" id="btn-book">📖 Bí kíp</button>
       </div>
 
       <div class="combo-float" id="combo-float">🔥 COMBO x2 · CHÍ MẠNG!</div>
@@ -606,8 +636,11 @@ canvas.fx-layer{
   </div>
 </div>
 
+<div class="rotate-hint">🔄 Tí xoay ngang iPad để chơi cho to và đẹp nhé!</div>
 <div class="below-bar">
   <span>✨ <b>Học Viện Thú Phép Thuật HD</b> · Trọn Bộ Toán 3 Quyển 1 (9 Bài · 189 Câu) · 5 Thú Cưng · Lưu Tiến Độ Tự Động</span>
+  <span>·</span>
+  <a href="hoc/index.html">📖 Tí hiểu Toán</a>
   <span>·</span>
   <a href="pet-battle.html">Bản Canvas cũ</a>
   <span>·</span>
@@ -691,7 +724,9 @@ const BADGES = [
   {id:'b3',i:'🐾',n:'Nhà huấn luyện',     t:'Sở hữu từ 2 thú cưng',  f:d=>d.ownedPets.length>=2},
   {id:'b4',i:'🌟',n:'Tiến hóa rực rỡ',    t:'Nuôi 1 thú lên Cấp 3',  f:d=>Object.values(d.petLv).some(l=>l>=3)},
   {id:'b5',i:'🔥',n:'Chăm chỉ mỗi ngày',  t:'Chuỗi học 3 ngày liền', f:d=>d.streak.n>=3},
-  {id:'b6',i:'🏆',n:'Bậc thầy Toán 3',    t:'Đạt 3 sao 1 vùng đất',  f:d=>Object.values(d.stars).some(s=>s>=3)}
+  {id:'b6',i:'🏆',n:'Bậc thầy Toán 3',    t:'Đạt 3 sao 1 bài học',   f:d=>Object.values(d.stars).some(s=>s>=3)},
+  {id:'b7',i:'🗺️',n:'Nhà thám hiểm',      t:'Qua 10 chặng',          f:d=>Object.keys(d.chang).length>=10},
+  {id:'b8',i:'📚',n:'Kho báu tri thức',   t:'Thuộc 100 câu',         f:d=>Object.keys(d.mastered).length>=100}
 ];
 
 const ELEMENTS = [
@@ -709,6 +744,7 @@ const defaultData = () => ({
   petLv: {pyro:1}, petXp: {pyro:0},
   potions: 3, stars: {}, boss: {}, mastered: {},
   cave: [], stats: {}, days: {}, bonus: {},
+  chang: {}, daily: {date:'', n:0, claimed:false},
   streak: {last:'', n:0}, badges: [], limit: 0
 });
 let D;
@@ -719,13 +755,14 @@ try {
   if (!D.mastered) D.mastered = {};
 } catch(e) { D = defaultData(); }
 const save = () => { try { localStorage[STORE_KEY] = JSON.stringify(D); } catch(e) {} };
-const today = () => new Date().toISOString().slice(0,10);
+const dayStr = (t = Date.now()) => { const d = new Date(t); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); };
+const today = () => dayStr();
 const secToday = () => D.days[today()] || 0;
 
 (function updateStreak(){
   const t = today();
   if (D.streak.last !== t) {
-    const y = new Date(Date.now() - 864e5).toISOString().slice(0,10);
+    const y = dayStr(Date.now() - 864e5);
     D.streak.n = D.streak.last === y ? D.streak.n + 1 : 1;
     D.streak.last = t;
     save();
@@ -746,7 +783,7 @@ const R = {
   qPool: [], curQ: null, curOpts: [],
   hintsShown: 0, wrongPicks: 0,
   soundOn: true, musicOn: false,
-  stageClears: new Set()
+  chang: 0, gen: 0
 };
 
 const $ = id => document.getElementById(id);
@@ -756,6 +793,7 @@ const totalStars = () => Object.values(D.stars).reduce((a,b)=>a+b, 0);
 function showToast(msg){
   const el = document.createElement('div');
   el.className = 'toast-msg'; el.textContent = msg;
+  el.style.top = (13 + document.querySelectorAll('.toast-msg').length * 7) + '%';
   $('stage').appendChild(el);
   setTimeout(()=>el.remove(), 2600);
 }
@@ -823,7 +861,7 @@ function speakQ(txt){
   try{
     speechSynthesis.cancel();
     const u=new SpeechSynthesisUtterance(
-      txt.replace(/×/g,' nhân ').replace(/:/g,' chia ').replace(/−/g,' trừ ')
+      txt.replace(/×/g,' nhân ').replace(/ : /g,' chia ').replace(/(\d+)\/(\d+)/g,'$1 phần $2').replace(/−/g,' trừ ')
          .replace(/\+/g,' cộng ').replace(/=/g,' bằng ').replace(/☐/g,' ô trống ')
          .replace(/>/g,' lớn hơn ').replace(/</g,' bé hơn ').replace(/\*/g,' dấu sao ')
     );
@@ -872,8 +910,8 @@ function spawnLightning(sx,sy,tx,ty){
   bolts.push({pts,life:1});
 }
 function launchSpell(fromHero,el,crit,onHit){
-  const sx=(fromHero?0.42:0.74)*W, sy=(fromHero?0.52:0.50)*H;
-  const tx=(fromHero?0.74:0.32)*W, ty=(fromHero?0.52:0.55)*H;
+  const sx=(fromHero?0.42:0.74)*W, sy=(fromHero?0.40:0.38)*H;
+  const tx=(fromHero?0.74:0.32)*W, ty=(fromHero?0.40:0.43)*H;
   if(fromHero && el.key==='lightning'){
     spawnLightning(sx,sy,tx,ty); spawnLightning(tx,0.04*H,tx,ty);
     setTimeout(()=>onHit(), 170);
@@ -941,7 +979,7 @@ function renderVFX(now){
 
   // Wizard Wand Star Glow + Pet Elemental Aura (positioned for both Battle & Home)
   const inBattle = R.mode !== 'home';
-  const wx = W*(inBattle?0.266:0.201), wy = H*(inBattle?0.448:0.535)+Math.sin(t*2)*2;
+  const wx = W*(inBattle?0.266:0.201), wy = H*(inBattle?0.328:0.535)+Math.sin(t*2)*2;
   const wr = (17+Math.sin(t*5)*3.5)*(W/1280);
   const wg = cxFg.createRadialGradient(wx,wy,0,wx,wy,wr);
   wg.addColorStop(0,'rgba(255,255,220,0.88)');
@@ -951,7 +989,7 @@ function renderVFX(now){
 
   // Active Pet Elemental Aura!
   const pet = PET_MAP[D.activePet];
-  const px = W*(inBattle?0.432:0.342), py = H*(inBattle?0.535:0.61)+Math.sin(t*2.4)*4;
+  const px = W*(inBattle?0.432:0.342), py = H*(inBattle?0.415:0.61)+Math.sin(t*2.4)*4;
   const auraMap = {
     fire:      ['rgba(255,255,230,.92)','rgba(255,180,40,.75)','rgba(255,80,20,.32)','#fff176','#ff7043'],
     water:     ['rgba(235,252,255,.92)','rgba(64,200,255,.72)','rgba(20,120,255,.28)','#e1f5fe','#29b6f6'],
@@ -1111,14 +1149,15 @@ function syncGlobalHUD(){
 
   $('pet-banner-tag').innerHTML = `
     <div class="pname">${pet.el} ${pet.stages[stg]} · Cấp ${plv}</div>
-    <div class="pmeta">XP ${pxp}/${xpNeed(plv)} · ${stg===0?'Tiến hóa Cấp 3 (+15% lực)':stg===1?'Tiến hóa Cấp 5 (+30% lực)':'Đỉnh cao (+30% lực phép)'}</div>`;
+    <div class="pmeta">XP ${pxp}/${xpNeed(plv)} · ${stg===0?'Tiến hóa Cấp 3 (+15% Ngọc)':stg===1?'Tiến hóa Cấp 5 (+30% Ngọc)':'Đỉnh cao (+30% Ngọc)'}</div>`;
   $('btn-open-pets').textContent = `🐾 Khu Vườn Thú (${D.ownedPets.length}/${PETS.length})`;
   $('btn-open-cave').textContent = `🔮 Hang Ôn Luyện (${D.cave.length})`;
+  syncQuest();
 }
 
 /* ============ MÀN HÌNH 1: BẢN ĐỒ HỌC VIỆN (HOME HUB) ============ */
 function openHome(){
-  R.mode = 'home'; R.busy = false; R.pHp = R.pMax;
+  R.mode = 'home'; R.busy = false; R.pHp = R.pMax; newRound();
   $('stage').className = 'stage-shell mode-home';
   $('bg').style.backgroundImage = `url('assets/bg_forest.jpg')`;
   $('bg').classList.remove('dimmed');
@@ -1126,6 +1165,8 @@ function openHome(){
 
   const totalDone = Object.keys(D.mastered).length;
   $('hub-subtitle').textContent = `Toán 3 · Trọn bộ Quyển 1 (9 Bài) · Đã chinh phục ${totalDone}/${ALL_QS.length} câu!`;
+  const g = nextGoal();
+  $('btn-continue').textContent = `▶ Chơi tiếp · Bài ${g.bai}, ${g.i===CHANGS[g.bai].length-1?'Trận Boss':'Chặng '+(g.i+1)}`;
 
   $('world-grid').innerHTML = WORLDS.map(w=>{
     const wm = worldMastery(w);
@@ -1156,13 +1197,13 @@ function openChapterModal(wi){
       <button class="wood-btn" id="close-ch" style="padding:5px 12px;font-size:13px">✕ Đóng</button>
     </div>
     <div style="font-size:13px;font-weight:800;color:#6d4c41;margin-bottom:8px">
-      🎁 Hạ Boss ở bất kỳ Bài nào trong vùng đất này để thu phục <b>${rp.el} ${rp.name}</b>! Hệ thống luôn ưu tiên câu bé chưa làm trước.
+      🎁 Đi hết các chặng và hạ Boss của một bài để thu phục <b>${rp.el} ${rp.name}</b>!
     </div>
     <div class="chap-grid">
       ${Wd.chapters.map(b=>{
         const c = CHAP_MAP[b];
         const ms = baiMastery(b);
-        const pct = ms.total ? Math.round(ms.done/ms.total*100) : 0;
+        const n = CHANGS[b].length, done = changDoneCount(b);
         const st = D.stars['b'+b] || 0;
         return `<div class="chap-card">
           <div style="display:flex;justify-content:space-between;align-items:center">
@@ -1170,59 +1211,123 @@ function openChapterModal(wi){
             <span style="color:#f5a623;font-size:15px">${'★'.repeat(st)+'☆'.repeat(3-st)}</span>
           </div>
           <h3>${c.title}</h3>
-          <div class="mbar"><div class="mbar-fill" style="width:${pct}%"></div></div>
-          <div style="font-size:12px;font-weight:800;color:#5d4037">Đã thuộc: <b>${ms.done}/${ms.total}</b> câu (${pct}%)</div>
+          <div class="mbar"><div class="mbar-fill" style="width:${Math.round(done/n*100)}%"></div></div>
+          <div style="font-size:12px;font-weight:800;color:#5d4037">Chặng <b>${done}/${n}</b> · Thuộc <b>${ms.done}/${ms.total}</b> câu</div>
           <div style="display:flex;gap:6px;margin-top:auto;padding-top:6px">
-            <button class="wood-btn emerald go-bai" data-b="${b}" style="flex:1;justify-content:center;padding:6px 10px;font-size:13px">⚔️ Học Bài ${b}</button>
-            <button class="wood-btn ruby go-boss" data-b="${b}" title="Đấu Boss ngay" style="padding:6px 10px;font-size:13px">👑</button>
+            <button class="wood-btn emerald go-bai" data-b="${b}" style="flex:1;justify-content:center;padding:8px 10px;font-size:14px">⚔️ Vào Bài ${b}</button>
+            <button class="wood-btn sapphire go-book" data-b="${b}" style="padding:8px 10px;font-size:14px">📖 Bí kíp</button>
           </div>
         </div>`;
       }).join('')}
     </div>`, true);
   m.querySelector('#close-ch').onclick = () => m.remove();
-  m.querySelectorAll('.go-bai').forEach(btn => btn.onclick = () => {
-    m.remove(); startChapter(wi, +btn.dataset.b, 0);
+  m.querySelectorAll('.go-bai').forEach(btn => btn.onclick = () => { m.remove(); openPathModal(+btn.dataset.b); });
+  m.querySelectorAll('.go-book').forEach(btn => btn.onclick = () => openBook(+btn.dataset.b));
+}
+
+/* ============ CHẶNG: mỗi bài chia thành các chặng ~6 câu, chặng cuối là Boss ============ */
+const CHANGS = {};
+CHAPTERS.forEach(c => {
+  const qs = (BAI_QS[c.bai] || []).slice().sort((a,b) => a.lv - b.lv || a.id.localeCompare(b.id));
+  const n = Math.max(1, Math.ceil(qs.length / 6));
+  CHANGS[c.bai] = Array.from({length:n}, (_,i) => qs.slice(Math.round(i*qs.length/n), Math.round((i+1)*qs.length/n)));
+});
+const changKey = (bai,i) => bai + ':' + i;
+const changDone = (bai,i) => !!D.chang[changKey(bai,i)] || CHANGS[bai][i].every(q => D.mastered[q.id]);
+const changDoneCount = bai => CHANGS[bai].filter((_,i) => changDone(bai,i)).length;
+const changOpen = (bai,i) => i === 0 || changDone(bai,i-1) || changDone(bai,i);
+const firstOpenChang = bai => { const i = CHANGS[bai].findIndex((_,i) => !changDone(bai,i)); return i < 0 ? 0 : i; };
+const nextGoal = () => {
+  const c = CHAPTERS.find(c => changDoneCount(c.bai) < CHANGS[c.bai].length) || CHAPTERS[0];
+  return {bai:c.bai, i:firstOpenChang(c.bai)};
+};
+const stageFor = (bai,i) => {
+  const st = WORLDS[CHAP_MAP[bai].world].stages;
+  return i === CHANGS[bai].length - 1 ? st[2] : st[i % 2];
+};
+
+function openPathModal(bai){
+  const c = CHAP_MAP[bai], list = CHANGS[bai], now = firstOpenChang(bai), pet = PET_MAP[D.activePet];
+  const m = openModal(`
+    <div class="modal-head">
+      <h2>Bài ${bai}. ${c.title}</h2>
+      <div style="display:flex;gap:6px">
+        <button class="wood-btn sapphire" id="pm-book" style="padding:6px 12px;font-size:14px">📖 Bí kíp</button>
+        <button class="wood-btn" id="pm-close" style="padding:6px 12px;font-size:14px">✕ Đóng</button>
+      </div>
+    </div>
+    <div class="path">${list.map((qs,i)=>{
+      const done = changDone(bai,i), open = changOpen(bai,i), boss = i === list.length-1, stg = stageFor(bai,i);
+      const st = D.chang[changKey(bai,i)] || (done?2:0);
+      return `<button class="node ${done?'done':''} ${i===now&&!done?'now':''} ${open?'':'lock'}" data-i="${i}">
+        ${!open ? '<span class="big">🔒</span>' : `<img src="${i===now&&!done?pet.sprite:stg.img}" alt="">`}
+        <span>${boss?'👑 Trận Boss':'Chặng '+(i+1)}</span>
+        ${done ? `<span class="st">${'★'.repeat(st)+'☆'.repeat(3-st)}</span>` : `<small>${qs.length} câu</small>`}
+      </button>`;
+    }).join('')}</div>`, true);
+  m.querySelector('#pm-close').onclick = () => m.remove();
+  m.querySelector('#pm-book').onclick = () => openBook(bai);
+  m.querySelectorAll('.node').forEach(b => b.onclick = () => {
+    const i = +b.dataset.i;
+    if(!changOpen(bai,i)){ showToast('🔒 Tí qua chặng trước đã nhé!'); return; }
+    m.remove(); startChang(bai, i);
   });
-  m.querySelectorAll('.go-boss').forEach(btn => btn.onclick = () => {
-    m.remove(); startChapter(wi, +btn.dataset.b, 2);
-  });
+}
+
+/* ============ BÍ KÍP: trang mô hình chuyển động của bài, mở đè lên trận đấu ============ */
+function openBook(bai){
+  const d = document.createElement('div');
+  d.className = 'book';
+  d.innerHTML = `<button class="wood-btn emerald">✕ Đóng bí kíp, chơi tiếp</button><iframe src="hoc/index.html#bai${bai}" title="Bí kíp bài ${bai}"></iframe>`;
+  d.querySelector('button').onclick = () => { try{speechSynthesis.cancel()}catch(e){} d.remove(); };
+  document.body.appendChild(d);
+}
+
+/* ============ NHIỆM VỤ HẰNG NGÀY ============ */
+const QUEST_GOAL = 10;
+function daily(){
+  if(D.daily.date !== today()) D.daily = {date:today(), n:0, claimed:false};
+  return D.daily;
+}
+function syncQuest(){
+  const q = daily();
+  $('btn-quest').textContent = q.claimed ? '✅ Xong nhiệm vụ' : q.n >= QUEST_GOAL ? '🎁 Nhận quà!' : `🎯 Hôm nay ${q.n}/${QUEST_GOAL} câu`;
+}
+function claimQuest(){
+  const q = daily();
+  if(q.claimed){ showToast('✅ Hôm nay Tí đã nhận quà rồi. Mai lại có quà mới!'); return; }
+  if(q.n < QUEST_GOAL){ showToast(`🎯 Trả lời đúng thêm ${QUEST_GOAL-q.n} câu để mở quà!`); return; }
+  q.claimed = true; D.gems += 50; D.potions = Math.min(5, D.potions+1); save();
+  sfxWin(); spawnBurst(0.5,0.4,'#ffe066','#69f0ae',60,10);
+  showToast('🎁 Quà hằng ngày: +50💎 và +1 bình máu!'); syncGlobalHUD();
 }
 
 /* ============ MÀN HÌNH 2: ĐẤU TRƯỜNG PHÉP THUẬT HD ============ */
-function buildChapterQueue(bai, levels){
-  const all = (BAI_QS[bai] || []).filter(q => levels.includes(q.lv));
-  const unseen = shuffle(all.filter(q => !D.mastered[q.id]));
-  const seen = shuffle(all.filter(q => D.mastered[q.id]));
-  return unseen.concat(seen);
+/* mỗi trận là một "lượt"; rời trận thì các hiệu ứng/hẹn giờ cũ tự bỏ */
+function newRound(){
+  R.gen++;
+  if(typeof projectiles !== 'undefined'){ projectiles.length = 0; bolts.length = 0; }
 }
+const later = (fn, ms) => { const g = R.gen; setTimeout(() => { if(g === R.gen) fn(); }, ms); };
 
-function startChapter(wi, bai, startStage=0){
-  R.mode = 'battle'; R.worldIdx = wi; R.bai = bai; R.stageClears = new Set();
-  const Wd = WORLDS[wi];
-  R.theme = Wd.theme;
+function startChang(bai, i){
+  if(overLimit()){ showTimeLock(); return; }
+  newRound();
+  const wi = CHAP_MAP[bai].world, Wd = WORLDS[wi], stg = stageFor(bai,i);
+  R.mode = 'battle'; R.worldIdx = wi; R.bai = bai; R.chang = i; R.theme = Wd.theme;
+  R.wrongs = 0; R.combo = 0; R.busy = false;
   $('stage').className = 'stage-shell mode-battle';
   $('bg').style.backgroundImage = `url('${Wd.bg}')`;
-  $('bg').classList.remove('dimmed');
 
-  $('stage-pills').innerHTML = `<span class="stage-pill" style="background:rgba(255,232,138,.18);cursor:default">Bài ${bai}</span>` +
-    Wd.stages.map((s,idx)=>`<button class="stage-pill" data-st="${idx}">${s.label}</button>`).join('');
-  document.querySelectorAll('.stage-pill[data-st]').forEach(b=>{
-    b.onclick = () => loadBattleStage(+b.dataset.st);
-  });
-
-  loadBattleStage(startStage);
-}
-
-function loadBattleStage(idx){
-  R.stageIdx = idx; R.busy = false; R.wrongs = 0; R.combo = 0;
-  const Wd = WORLDS[R.worldIdx], stg = Wd.stages[idx];
-  R.eHp = R.eMax = stg.maxHp;
+  const qs = CHANGS[bai][i];
+  R.qPool = shuffle(qs.filter(q => !D.mastered[q.id])).concat(shuffle(qs.filter(q => D.mastered[q.id])));
+  R.eHp = R.eMax = qs.length * 100;
   R.pHp = R.pMax;
   $('actor-enemy').className = 'actor' + (stg.cls?' '+stg.cls:'');
   $('enemy-img').src = stg.img;
   $('enemy-name').textContent = stg.name;
-
-  R.qPool = buildChapterQueue(R.bai, stg.lv);
+  $('stage-pills').innerHTML = `<span class="stage-pill active">Bài ${bai} · ${stg.boss?'👑 Trận Boss':'Chặng '+(i+1)+'/'+CHANGS[bai].length}</span>`;
+  $('btn-book').style.display = '';
   updateBattleHUD();
   nextQuestion();
 }
@@ -1232,10 +1337,13 @@ function startCaveBattle(){
     showToast('🏆 Tuyệt vời! Hang Ôn Luyện đang trống — chưa có câu sai!');
     return;
   }
+  if(overLimit()){ showTimeLock(); return; }
+  newRound();
   R.mode = 'cave'; R.theme = 'forest'; R.wrongs = 0; R.combo = 0; R.busy = false;
   $('stage').className = 'stage-shell mode-battle';
   $('bg').style.backgroundImage = `url('assets/bg_forest.jpg')`;
-  $('stage-pills').innerHTML = `<span class="stage-pill active">🔮 Ôn tập câu sai (${D.cave.length})</span>`;
+  $('stage-pills').innerHTML = `<span class="stage-pill active">🔮 Còn ${D.cave.length} câu sai</span>`;
+  $('btn-book').style.display = 'none';
 
   R.qPool = shuffle(D.cave.map(id=>QMAP[id]).filter(Boolean));
   R.eMax = R.eHp = R.qPool.length * 100;
@@ -1253,7 +1361,7 @@ function updateBattleHUD(){
   const ef = $('enemy-hp-fill');
   ef.style.width = ePct+'%';
   ef.className = 'hp-fill' + (ePct<=30?' low':ePct<=60?' mid':'');
-  $('enemy-hp-text').textContent = `${Math.max(0,Math.ceil(R.eHp))} / ${R.eMax}`;
+  $('enemy-hp-text').textContent = `còn ${Math.ceil(R.eHp/100)} / ${R.eMax/100} đòn`;
 
   $('btn-heal').disabled = D.potions<=0 || R.pHp>=R.pMax;
   $('btn-heal').title = `Bình hồi máu (+40 HP · còn ${D.potions})`;
@@ -1262,11 +1370,6 @@ function updateBattleHUD(){
   if(R.combo >= 2){ cb.textContent = `🔥 COMBO x${R.combo} · CHÍ MẠNG!`; cb.classList.add('show'); }
   else cb.classList.remove('show');
 
-  document.querySelectorAll('.stage-pill[data-st]').forEach(b=>{
-    const i = +b.dataset.st;
-    b.classList.toggle('active', i===R.stageIdx);
-    b.classList.toggle('done', R.stageClears.has(i));
-  });
 }
 
 function triggerAnim(el,cls,dur=550){
@@ -1278,8 +1381,7 @@ function nextQuestion(){
   R.busy = false; R.hintsShown = 0; R.wrongPicks = 0;
   if(!R.qPool.length){
     if(R.mode === 'cave'){ showCaveDone(); return; }
-    const Wd = WORLDS[R.worldIdx], stg = Wd.stages[R.stageIdx];
-    R.qPool = buildChapterQueue(R.bai, stg.lv);
+    showBattleWin(); return;
   }
   const q = R.qPool.shift();
   R.curQ = q; R.curOpts = shuffle(q.o);
@@ -1295,8 +1397,8 @@ function nextQuestion(){
   qp.className = 'q-prompt' + (q.q.length>28?' long':'');
   $('btn-hint').disabled = false;
   $('fb-strip').textContent = R.mode==='cave'
-    ? 'Hóa giải Slime Lỗi Sai bằng đáp án đúng (+12💎 +20 XP)!'
-    : 'Chọn viên ngọc nguyên tố có đáp án đúng để tung phép thuật!';
+    ? 'Đúng ngay lần đầu để đuổi câu này khỏi Hang Ôn Luyện!'
+    : 'Tí chọn viên ngọc có đáp án đúng để tung phép thuật!';
 
   const row = $('spell-row');
   row.innerHTML = R.curOpts.map((ans,i)=>{
@@ -1312,6 +1414,8 @@ function nextQuestion(){
   });
 }
 
+const PRAISE = ['Tuyệt vời, Tí ơi!','Chuẩn không cần chỉnh!','Tí giỏi quá!','Phép thuật siêu mạnh!','Đỉnh của chóp!','Đúng rồi, pro quá!'];
+
 function pickAnswer(i, btn){
   if(R.busy || !R.curQ) return;
   const q = R.curQ, val = R.curOpts[i], el = ELEMENTS[i%4];
@@ -1322,42 +1426,50 @@ function pickAnswer(i, btn){
     if(firstTry) R.combo++; else R.combo = 0;
     const crit = firstTry && R.combo >= 2;
 
-    // Pet evolution damage multiplier!
     const plv = D.petLv[D.activePet] || 1;
-    const evoMult = petStage(plv)===2 ? 1.3 : petStage(plv)===1 ? 1.15 : 1.0;
-    const baseDmg = R.mode==='cave' ? 100 : Math.round(100 * evoMult);
-    const dmg = crit ? Math.round(baseDmg * 1.3) : baseDmg;
+    const gemMult = petStage(plv)===2 ? 1.3 : petStage(plv)===1 ? 1.15 : 1.0;
+    const praise = PRAISE[Math.floor(Math.random()*PRAISE.length)];
+    const gen = R.gen;
 
-    $('fb-strip').innerHTML = `✨ <b>Chính xác!</b> ${q.e}`;
+    $('fb-strip').innerHTML = `✨ <b>${firstTry?praise:'Đúng rồi! Đọc lại cách làm nhé:'}</b> ${q.e}`;
+    $('btn-hint').disabled = true;
     triggerAnim($('actor-wizard'),'anim-lunge-r',520);
     triggerAnim($('actor-pet'),'anim-lunge-r',520);
     sfxSpell(el.key, crit);
 
     launchSpell(true, el, crit, ()=>{
+      if(gen !== R.gen) return;
       sfxImpact();
       triggerAnim($('actor-enemy'),'anim-hit-enemy',500);
-      spawnBurst(0.74,0.50,el.c1,el.c2,crit?54:36,crit?11:8.5);
+      spawnBurst(0.74,0.38,el.c1,el.c2,crit?54:36,crit?11:8.5);
       screenFlash = {a:crit?0.38:0.2, col:el.c2};
       shakeAmt = crit?12:6;
 
-      R.eHp = Math.max(0, R.eHp - dmg);
-      const gainGems = firstTry ? (crit?18:12) : 5;
+      const gainGems = Math.round((firstTry ? (crit?18:12) : 5) * gemMult);
       const gainXp = firstTry ? 22 : 10;
       if(R.mode === 'cave'){
-        D.cave = D.cave.filter(id=>id!==q.id);
+        if(firstTry){ D.cave = D.cave.filter(id=>id!==q.id); R.eHp = Math.max(0, R.eHp - 100); }
+        else R.qPool.push(q);
         $('stage-pills').innerHTML = `<span class="stage-pill active">🔮 Còn ${D.cave.length} câu sai</span>`;
+      }else{
+        R.eHp = Math.max(0, R.eHp - 100);
       }
-      addRewards(gainGems, gainXp);
+      if(firstTry) daily().n++;
       recordStat(q, firstTry);
+      addRewards(gainGems, gainXp);
 
-      spawnFloat(0.74,0.34,(crit?'💥 CHÍ MẠNG! ':'')+`-${dmg} HP`, crit?'#ffe066':'#ff9e80', crit);
-      spawnFloat(0.35,0.36,`+${gainGems}💎 +${gainXp}XP`, '#80e5ff');
+      spawnFloat(0.74,0.22,(crit?'💥 CHÍ MẠNG!':'⚔️ Trúng đòn!'), crit?'#ffe066':'#ff9e80', crit);
+      spawnFloat(0.35,0.24,`+${gainGems}💎 +${gainXp}XP`, '#80e5ff');
       updateBattleHUD();
 
-      if(R.eHp <= 0){
-        setTimeout(()=> R.mode==='cave' ? showCaveDone() : showBattleWin(), 900);
-      }else{
-        setTimeout(nextQuestion, 1450);
+      const go = () => R.eHp <= 0 ? (R.mode==='cave' ? showCaveDone() : showBattleWin()) : nextQuestion();
+      if(firstTry) later(go, R.eHp <= 0 ? 900 : 1700);
+      else{
+        // đã từng chọn sai: chờ bé đọc xong lời giải rồi tự bấm
+        const b = document.createElement('button');
+        b.className = 'wood-btn emerald next-btn'; b.textContent = 'Tí hiểu rồi ➜';
+        b.onclick = () => { b.remove(); go(); };
+        $('fb-strip').appendChild(b);
       }
     });
   }else{
@@ -1368,23 +1480,25 @@ function pickAnswer(i, btn){
     updateBattleHUD();
 
     const counterEl = {key:'enemy',c1:'#ba68c8',c2:'#f3e5f5'};
+    const gen = R.gen;
     launchSpell(false, counterEl, false, ()=>{
+      if(gen !== R.gen) return;
       sfxImpact();
       triggerAnim($('actor-wizard'),'anim-hit-hero',460);
       triggerAnim($('actor-pet'),'anim-hit-hero',460);
-      spawnBurst(0.30,0.54,'#ce93d8','#ff8a80',26,7);
+      spawnBurst(0.30,0.42,'#ce93d8','#ff8a80',26,7);
       screenFlash = {a:0.24, col:'#ff5252'}; shakeAmt = 8;
 
-      const isBoss = R.mode==='battle' && WORLDS[R.worldIdx].stages[R.stageIdx].boss;
+      const isBoss = R.mode==='battle' && stageFor(R.bai,R.chang).boss;
       const eDmg = isBoss ? 25 : 16;
       R.pHp = Math.max(0, R.pHp - eDmg);
-      spawnFloat(0.28,0.38,`-${eDmg} HP`,'#ff6b6b');
+      spawnFloat(0.28,0.26,`-${eDmg} HP`,'#ff6b6b');
       updateBattleHUD();
 
       if(R.pHp <= 0){
-        setTimeout(showBattleLose, 700);
+        later(showBattleLose, 700);
       }else{
-        $('fb-strip').innerHTML = `<span class="warn">🛡️ Chưa đúng!</span> ${q.h[0]?'💡 Gợi ý: '+q.h[0]:'Thử chọn đáp án khác nhé!'} (đã lưu vào Hang Ôn Luyện)`;
+        $('fb-strip').innerHTML = `<span class="warn">🛡️ Chưa đúng!</span> ${q.h.length?'💡 Gợi ý: '+q.h[Math.min(R.wrongPicks,q.h.length)-1]:'Thử chọn đáp án khác nhé!'} (đã lưu vào Hang Ôn Luyện)`;
         R.busy = false;
       }
     });
@@ -1392,17 +1506,18 @@ function pickAnswer(i, btn){
 }
 
 function showBattleWin(){
-  const Wd = WORLDS[R.worldIdx], stg = Wd.stages[R.stageIdx];
-  R.stageClears.add(R.stageIdx);
+  const bai = R.bai, i = R.chang, Wd = WORLDS[R.worldIdx], stg = stageFor(bai,i);
   const stCount = R.wrongs===0?3:R.wrongs<=2?2:1;
+  const key = changKey(bai,i);
+  D.chang[key] = Math.max(D.chang[key]||0, stCount);
   let capturedHtml = '';
-  const bonusGems = stg.boss ? 50 : 22;
 
+  if(changDoneCount(bai) === CHANGS[bai].length){
+    const sum = CHANGS[bai].reduce((a,_,k) => a + (D.chang[changKey(bai,k)]||2), 0);
+    D.stars['b'+bai] = Math.max(D.stars['b'+bai]||0, Math.max(1, Math.round(sum/CHANGS[bai].length)));
+  }
   if(stg.boss){
-    const bk = 'b'+R.bai, wk = 'w'+Wd.id;
-    D.stars[bk] = Math.max(D.stars[bk]||0, stCount);
-    D.boss[wk] = true;
-    D.potions = Math.min(5, D.potions + 1);
+    D.boss['w'+Wd.id] = true;
     const rp = PET_MAP[Wd.rewardPet];
     if(rp && !D.ownedPets.includes(rp.id)){
       D.ownedPets.push(rp.id); D.petLv[rp.id] = 1; D.petXp[rp.id] = 0;
@@ -1412,68 +1527,72 @@ function showBattleWin(){
         <div style="font-weight:900;font-size:17px">${rp.el} ${rp.name} đã gia nhập đội!</div>
       </div>`;
     }
-    if([0,1,2].every(i=>D.boss['w'+i]) && !D.ownedPets.includes('lumi')){
+    if([0,1,2].every(k=>D.boss['w'+k]) && !D.ownedPets.includes('lumi')){
       D.ownedPets.push('lumi'); D.petLv.lumi = 1; D.petXp.lumi = 0;
       showToast('🌟 HUYỀN THOẠI! Kỳ Lân Ngân Hà đã gia nhập đội!');
     }
   }
-  addRewards(bonusGems, stg.boss?45:25);
+  checkBadges();
   updateBattleHUD();
   sfxWin();
   triggerAnim($('actor-wizard'),'anim-hop',1200);
   triggerAnim($('actor-pet'),'anim-hop',1200);
   spawnBurst(0.5,0.35,'#ffe066','#69f0ae',65,11);
 
-  const hasNextStage = R.stageIdx < Wd.stages.length - 1;
-  const nextBai = R.bai < 9 ? R.bai + 1 : null;
-  const ms = baiMastery(R.bai);
-
+  const last = i === CHANGS[bai].length - 1;
+  const nextBai = bai < CHAPTERS.length ? bai + 1 : null;
   const m = openModal(`
-    <h2>🏆 Chiến Thắng ${stg.name}!</h2>
+    <h2>🏆 ${stg.boss?'Tí đã hạ Boss Bài '+bai+'!':'Qua Chặng '+(i+1)+' rồi!'}</h2>
     <div class="modal-stars">${'★'.repeat(stCount)+'☆'.repeat(3-stCount)}</div>
-    <p style="font-weight:800;margin:6px 0">
-      Bài ${R.bai}: đã thuộc <b>${ms.done}/${ms.total}</b> câu · Sai ${R.wrongs} lần · Thưởng <b>💎 +${bonusGems} Ngọc</b> ${stg.boss?'· <b>🧪 +1 Bình máu</b>':''}
-    </p>
     ${capturedHtml}
-    <div style="margin-top:12px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
-      ${hasNextStage
-        ? `<button class="wood-btn emerald" id="m-next">⚔️ Tiếp tới ${Wd.stages[R.stageIdx+1].label}</button>`
-        : (ms.done < ms.total
-            ? `<button class="wood-btn emerald" id="m-more">📚 Luyện tiếp câu mới Bài ${R.bai}</button>`
-            : (nextBai ? `<button class="wood-btn emerald" id="m-nextb">🚀 Sang Bài ${nextBai} ➜</button>` : ''))}
-      ${!hasNextStage && nextBai && ms.done < ms.total ? `<button class="wood-btn sapphire" id="m-nextb">🚀 Sang Bài ${nextBai}</button>` : ''}
-      <button class="wood-btn" id="m-home">🗺️ Bản Đồ</button>
+    <button class="chest" id="m-chest" title="Mở rương">🎁</button>
+    <div id="m-loot" style="font-weight:900;font-size:16px;min-height:22px">Chạm vào rương để mở quà!</div>
+    <div id="m-acts" style="margin-top:12px;display:none;gap:8px;justify-content:center;flex-wrap:wrap">
+      ${!last ? `<button class="wood-btn emerald" id="m-next">⚔️ ${i+1===CHANGS[bai].length-1?'Đánh Boss':'Chặng '+(i+2)} ➜</button>`
+              : (nextBai ? `<button class="wood-btn emerald" id="m-next">🚀 Sang Bài ${nextBai} ➜</button>` : '')}
+      <button class="wood-btn sapphire" id="m-path">🗺️ Bản đồ Bài ${bai}</button>
+      <button class="wood-btn" id="m-home">🏠 Trang chính</button>
     </div>`);
-  if($('#m-next')) $('#m-next').onclick = () => { m.remove(); loadBattleStage(R.stageIdx+1); };
-  if($('#m-more')) $('#m-more').onclick = () => { m.remove(); loadBattleStage(0); };
-  if($('#m-nextb')) $('#m-nextb').onclick = () => {
-    m.remove();
-    const nw = CHAP_MAP[nextBai].world;
-    startChapter(nw, nextBai, 0);
+  const q = id => m.querySelector('#'+id);
+  q('m-chest').onclick = () => {
+    const gems = (stg.boss?40:15) + Math.floor(Math.random()*(stg.boss?41:26));
+    let extra = '', xp = stg.boss?45:25;
+    const roll = Math.random();
+    if(stg.boss || roll < 0.25){ if(D.potions < 5){ D.potions++; extra = ' · 🧪 1 bình máu'; } }
+    else if(roll < 0.45){ xp += 30; extra = ' · 🍬 kẹo cho thú (+30 XP)'; }
+    q('m-chest').disabled = true; q('m-chest').textContent = '🎉'; q('m-chest').style.animation = 'none';
+    q('m-loot').textContent = `+${gems}💎${extra}`;
+    q('m-acts').style.display = 'flex';
+    sfxWin(); spawnBurst(0.5,0.45,'#ffe066','#80e5ff',50,10);
+    addRewards(gems, xp); updateBattleHUD();
   };
-  $('#m-home').onclick = () => { m.remove(); openHome(); };
+  if(q('m-next')) q('m-next').onclick = () => { m.remove(); last ? startChang(nextBai, firstOpenChang(nextBai)) : startChang(bai, i+1); };
+  q('m-path').onclick = () => { m.remove(); openHome(); openPathModal(bai); };
+  q('m-home').onclick = () => { m.remove(); openHome(); };
 }
 
 function showBattleLose(){
-  const name = R.mode==='cave' ? 'Slime Lỗi Sai' : WORLDS[R.worldIdx].stages[R.stageIdx].name;
+  const name = R.mode==='cave' ? 'Slime Lỗi Sai' : stageFor(R.bai,R.chang).name;
   const m = openModal(`
     <h2>💫 Nghỉ lấy sức chút nhé!</h2>
-    <p style="font-weight:800;margin:8px 0 14px"><b>${name}</b> hơi tinh nghịch! Hồi đầy máu và tung chiêu lại nào!</p>
+    <p style="font-weight:800;margin:8px 0 14px"><b>${name}</b> hơi tinh nghịch! Tí xem Bí kíp rồi tung chiêu lại nào!</p>
     <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
-      <button class="wood-btn emerald" id="m-retry">⚔️ Hồi đầy máu & Đấu lại</button>
-      <button class="wood-btn" id="m-home">🗺️ Về Bản Đồ</button>
+      <button class="wood-btn emerald" id="m-retry">⚔️ Đấu lại</button>
+      ${R.mode==='cave'?'':'<button class="wood-btn sapphire" id="m-book">📖 Xem Bí kíp</button>'}
+      <button class="wood-btn" id="m-home">🏠 Trang chính</button>
     </div>`);
-  $('#m-retry').onclick = () => { m.remove(); R.mode==='cave' ? startCaveBattle() : loadBattleStage(R.stageIdx); };
-  $('#m-home').onclick = () => { m.remove(); openHome(); };
+  m.querySelector('#m-retry').onclick = () => { m.remove(); R.mode==='cave' ? startCaveBattle() : startChang(R.bai, R.chang); };
+  if(m.querySelector('#m-book')) m.querySelector('#m-book').onclick = () => openBook(R.bai);
+  m.querySelector('#m-home').onclick = () => { m.remove(); openHome(); };
 }
 
 function showCaveDone(){
   sfxWin(); spawnBurst(0.5,0.35,'#ffe066','#ce93d8',60,10);
   const m = openModal(`
     <h2>🏆 Sạch Bóng Slime Lỗi Sai!</h2>
-    <p style="font-weight:800;margin:8px 0 14px">Xuất sắc quá! Bé đã ôn luyện và chinh phục xong tất cả các câu từng làm sai!</p>
-    <button class="wood-btn emerald" id="m-home">🗺️ Về Bản Đồ Học Viện</button>`);
-  $('#m-home').onclick = () => { m.remove(); openHome(); };
+    <p style="font-weight:800;margin:8px 0 14px">Xuất sắc quá! Tí đã sửa được tất cả các câu từng làm sai!</p>
+    <button class="wood-btn emerald" id="m-home">🏠 Về Trang Chính</button>`);
+  m.querySelector('#m-home').onclick = () => { m.remove(); openHome(); };
 }
 
 /* ============ MODAL: KHU VƯỜN THÚ CƯNG & HUY HIỆU ============ */
@@ -1578,7 +1697,7 @@ function openParentModal(){
   }).join('');
   const days=[];
   for(let k=6;k>=0;k--){
-    const d=new Date(Date.now()-k*864e5).toISOString().slice(0,10);
+    const d=dayStr(Date.now()-k*864e5);
     days.push([d.slice(5), Math.round((D.days[d]||0)/60)]);
   }
   const weak = Object.entries(D.stats).filter(([k,s])=>s.bad>0 && QMAP[k]).sort((a,b)=>b[1].bad-a[1].bad).slice(0,8);
@@ -1619,24 +1738,28 @@ function openParentModal(){
 
 /* ============ GIỚI HẠN THỜI GIAN HỌC MỖI NGÀY ============ */
 let timeTick = 0;
+const limitMin = () => D.limit && D.limit + (D.bonus[today()]||0);
+const overLimit = () => !!limitMin() && secToday() >= limitMin()*60;
+function showTimeLock(){
+  if($('time-lock')) return;
+  const m = openModal(`
+    <h2>🌙 Nghỉ ngơi thôi nào!</h2>
+    <p style="font-weight:800;margin:8px 0 14px">Hôm nay Tí đã luyện phép thuật đủ ${limitMin()} phút rồi. Hẹn gặp lại ngày mai nhé!</p>
+    <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
+      <button class="wood-btn" id="tl-home">🏠 Về Trang Chính</button>
+      <button class="wood-btn sapphire" id="tl-more">Bố mẹ: +10 phút</button>
+    </div>`);
+  m.id = 'time-lock';
+  m.style.zIndex = 40;
+  m.querySelector('#tl-home').onclick = () => { m.remove(); openHome(); };
+  m.querySelector('#tl-more').onclick = () => { if(parentGate('Mở khóa thêm 10 phút')){ D.bonus[today()]=(D.bonus[today()]||0)+10; save(); m.remove(); } };
+}
 setInterval(()=>{
   if(document.visibilityState==='visible' && (R.mode==='battle'||R.mode==='cave')){
     D.days[today()] = secToday() + 1;
     if(++timeTick % 10 === 0){
       save();
-      const lim = D.limit && D.limit + (D.bonus[today()]||0);
-      if(lim && secToday() >= lim*60 && !$('time-lock')){
-        const m = openModal(`
-          <h2>🌙 Nghỉ ngơi thôi nào!</h2>
-          <p style="font-weight:800;margin:8px 0 14px">Hôm nay bé đã luyện phép thuật đủ ${lim} phút rồi. Hẹn gặp lại ngày mai nhé!</p>
-          <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
-            <button class="wood-btn" id="tl-home">🗺️ Về Bản Đồ</button>
-            <button class="wood-btn sapphire" id="tl-more">Bố mẹ: +10 phút</button>
-          </div>`);
-        m.id = 'time-lock';
-        $('#tl-home').onclick = () => { m.remove(); openHome(); };
-        $('#tl-more').onclick = () => { if(parentGate('Mở khóa thêm 10 phút')){ D.bonus[today()]=(D.bonus[today()]||0)+10; save(); m.remove(); } };
-      }
+      if(overLimit()) showTimeLock();
     }
   }
 }, 1000);
@@ -1646,6 +1769,9 @@ $('btn-open-pets').onclick = $('card-pet').onclick = $('card-wiz').onclick = () 
 $('btn-open-cave').onclick = () => startCaveBattle();
 $('btn-open-parent').onclick = () => openParentModal();
 $('btn-back-home').onclick = () => openHome();
+$('btn-book').onclick = () => openBook(R.bai);
+$('btn-quest').onclick = claimQuest;
+$('btn-continue').onclick = () => { const g = nextGoal(); startChang(g.bai, g.i); };
 
 $('btn-hint').onclick = () => {
   if(R.busy || !R.curQ) return;
@@ -1661,8 +1787,8 @@ $('btn-heal').onclick = () => {
   if(R.busy || D.potions<=0 || R.pHp>=R.pMax) return;
   D.potions--; R.pHp = Math.min(R.pMax, R.pHp + 40); save();
   sfxHeal();
-  spawnBurst(0.26,0.55,'#69f0ae','#e8f5e9',30,6);
-  spawnFloat(0.26,0.35,'+40 HP ❤️','#69f0ae');
+  spawnBurst(0.26,0.43,'#69f0ae','#e8f5e9',30,6);
+  spawnFloat(0.26,0.23,'+40 HP ❤️','#69f0ae');
   $('fb-strip').innerHTML = `🧪 <b>Đã hồi +40 HP!</b> (còn ${D.potions} bình máu)`;
   updateBattleHUD();
 };
