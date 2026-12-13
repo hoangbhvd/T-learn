@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tí hiểu Toán – Toán 3, Quyển 1</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#eaf4ff;color:#1b2a35;font-family:"Avenir Next","Segoe UI",system-ui,sans-serif;font-size:19px;line-height:1.5;-webkit-tap-highlight-color:transparent}
+main{max-width:920px;margin:0 auto;padding:16px 14px 60px}
+h1{font-size:30px;margin:6px 0}h2{font-size:22px;margin:0 0 10px}
+button{font:inherit;font-weight:700;cursor:pointer;border:3px solid #1b2a35;border-radius:12px;background:#fff;color:#1b2a35;padding:8px 16px;box-shadow:0 4px 0 #1b2a35;touch-action:manipulation}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 #1b2a35}
+button.blue{background:#1f8ef0;color:#fff}button.green{background:#2fbf4a;color:#fff}button.yellow{background:#ffd21f}button.on{background:#1b2a35;color:#fff}
+button:disabled{opacity:.4}
+.card{background:#fff;border:3px solid #1b2a35;border-radius:18px;padding:16px;margin:14px 0;box-shadow:0 6px 0 #0002}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.tile{display:block;text-align:left;padding:16px;border-radius:18px;min-height:130px}
+.tile i{font-style:normal;font-size:40px;display:block}
+.tile small{display:block;font-weight:600;opacity:.75}
+.say{display:flex;gap:14px;align-items:flex-start}
+.say svg{flex:none}
+.bubble{background:#fff8d6;border:3px solid #1b2a35;border-radius:18px;padding:12px 16px;flex:1}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:center;margin:10px 0}
+.eq{font-size:34px;font-weight:800;text-align:center;margin:12px 0;min-height:52px}
+.note{text-align:center;min-height:30px;font-weight:600}
+.essence{background:#e6ffe9}
+.step{display:inline-flex;align-items:center;gap:8px;font-weight:700}
+.step b{min-width:36px;text-align:center;font-size:26px}
+.step button{width:46px;height:46px;padding:0;font-size:24px}
+.cols{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.col{border:3px dashed #9bb;border-radius:14px;padding:8px;text-align:center;min-height:220px}
+.pile{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;align-content:flex-start;min-height:130px}
+.h100{width:52px;height:52px;border:2px solid #1b2a35;background:#f5a623 repeating-linear-gradient(0deg,transparent 0 4px,#fff8 4px 5px);position:relative}
+.h100::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 4px,#fff8 4px 5px)}
+.t10{width:11px;height:70px;border:2px solid #1b2a35;background:#2fbf4a repeating-linear-gradient(0deg,transparent 0 5.6px,#fff 5.6px 6.6px)}
+.u1{width:15px;height:15px;border:2px solid #1b2a35;background:#1f8ef0}
+.pop{animation:pop .4s}@keyframes pop{0%{transform:scale(0)}70%{transform:scale(1.25)}100%{transform:scale(1)}}
+.items{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;align-content:flex-start;font-size:26px;line-height:1.2}
+.items span{transition:opacity .5s,transform .5s}
+.items span.gone{opacity:.12;transform:translateY(-18px) scale(.7)}
+.box{border:3px solid #1b2a35;border-radius:14px;padding:8px;background:#f4f8fb;min-width:120px;text-align:center}
+.box.hi{background:#fff2a8}
+.bar{display:flex;height:42px;border:3px solid #1b2a35;border-radius:8px;overflow:hidden;background:#fff}
+.bar span{display:flex;align-items:center;justify-content:center;border-right:3px solid #1b2a35;font-weight:800;transition:background .4s}
+.bar span:last-child{border-right:0}
+.seg{margin:8px 0}.seg label{display:block;font-weight:700}
+.sq{width:26px;height:26px;border:2px solid #1b2a35;border-radius:5px}
+.machine{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;font-size:26px;font-weight:800}
+.machine .m{border:3px solid #1b2a35;border-radius:14px;padding:10px 16px;background:#ddd}
+.machine .v{min-width:70px;text-align:center;border-radius:50px;padding:8px 14px;border:3px solid #1b2a35;background:#fff}
+.machine .v.lit{background:#ffd21f}
+.expr{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;align-items:center;font-size:36px;font-weight:800;min-height:76px}
+.expr button{font-size:34px;min-width:60px;background:#ffd21f}
+.pad{display:grid;grid-template-columns:repeat(6,56px);gap:10px;justify-content:center}
+.pad button{height:52px;padding:0;font-size:24px}
+.ans{font-size:34px;font-weight:800;border-bottom:5px solid #1b2a35;min-width:120px;text-align:center}
+.bad{animation:shake .4s}@keyframes shake{25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
+.water{background:linear-gradient(#bfe6ff,#7cc6fe);border-radius:14px;border:3px solid #1b2a35;padding:12px;display:flex;flex-wrap:wrap;gap:10px;justify-content:center;min-height:90px}
+.boat{background:#b9773f;border:3px solid #1b2a35;border-radius:6px 6px 26px 26px;padding:6px 8px;display:flex;gap:2px;font-size:24px;min-height:46px;align-items:center}
+.boat.full{background:#ffd21f}
+.slot{width:28px;height:32px;border:2px dashed #fff;border-radius:6px;display:flex;align-items:center;justify-content:center}
+@media(max-width:560px){.pad{grid-template-columns:repeat(4,56px)}.eq{font-size:27px}}
+@media(prefers-reduced-motion:reduce){.pop,.bad{animation:none}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+const $=(s,p=document)=>p.querySelector(s);
+const el=(tag,cls,html)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(html!==undefined)e.innerHTML=html;return e};
+const add=(p,...c)=>{c.forEach(x=>p.appendChild(x));return c[0]};
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+let token=0; // đổi khi rời bài, để dừng hoạt cảnh cũ
+function btn(label,fn,cls){const b=el('button',cls||'',label);b.onclick=fn;return b}
+function row(...c){const r=el('div','row');add(r,...c);return r}
+function stepper(label,min,max,val,onChange){
+ const w=el('span','step',`<span>${label}</span>`),n=el('b','',val);let v=val;
+ const set=x=>{v=Math.max(min,Math.min(max,x));n.textContent=v;onChange(v)};
+ add(w,btn('−',()=>set(v-1)),n,btn('+',()=>set(v+1)));w.set=x=>{v=x;n.textContent=x};return w;
+}
+function tabs(m,list){
+ const bar=row(),body=el('div');add(m,bar,body);
+ list.forEach(([name,fn],i)=>{const b=btn(name,()=>{token++;[...bar.children].forEach(x=>x.classList.remove('on'));b.classList.add('on');body.innerHTML='';fn(body)});add(bar,b);if(!i)setTimeout(()=>b.onclick(),0)});
+}
+function speak(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace(/×/g,' nhân ').replace(/:/g,' chia ').replace(/−/g,' trừ ').replace(/\+/g,' cộng ').replace(/=/g,' bằng '));u.lang='vi-VN';speechSynthesis.speak(u)}catch(e){}}
+const TI=`<svg width="76" height="100" viewBox="0 0 76 100" aria-label="Tí"><g stroke="#1b2a35" stroke-width="3"><rect x="24" y="2" width="28" height="6" rx="2" fill="#f5cd30"/><rect x="20" y="7" width="36" height="30" rx="9" fill="#f5cd30"/><rect x="20" y="40" width="36" height="32" fill="#1f8ef0"/><rect x="4" y="40" width="14" height="30" fill="#f5cd30"/><rect x="58" y="40" width="14" height="30" fill="#f5cd30"/><rect x="20" y="72" width="17" height="26" fill="#8ab83a"/><rect x="39" y="72" width="17" height="26" fill="#8ab83a"/></g><g fill="#111"><ellipse cx="31" cy="19" rx="3" ry="5"/><ellipse cx="45" cy="19" rx="3" ry="5"/></g><path d="M29 27 Q38 35 47 27" fill="none" stroke="#111" stroke-width="3" stroke-linecap="round"/></svg>`;
+
+/* ===================== CÁC BÀI HỌC ===================== */
+const L=[];
+
+/* 1. Cấu tạo số */
+L.push({icon:'🧱',title:'Số và cấu tạo số',page:'tr. 3–13',color:'#ffe3b0',
+story:'Tí đi nhặt xu trong game. Cứ đủ <b>10 xu lẻ</b> thì đổi được <b>1 thanh</b>, đủ <b>10 thanh</b> thì đổi được <b>1 rương</b>. Bấm + và xem chuyện gì xảy ra!',
+essence:'Cùng một chữ số nhưng <b>đứng ở chỗ khác thì giá trị khác</b>. Số 222 có ba chữ số 2: một là 200, một là 20, một là 2. Vì thế abc = a×100 + b×10 + c.',
+model(m){
+ let n=187,goal=0;const cols=el('div','cols'),eq=el('div','eq'),note=el('div','note');
+ const parts=[['Trăm (rương)','h100',100],['Chục (thanh)','t10',10],['Đơn vị (xu lẻ)','u1',1]];
+ const piles=parts.map(([name,cls,v])=>{const c=el('div','col',`<b>${name}</b>`),p=el('div','pile');add(c,p,row(btn('−',()=>change(-v)),btn('+',()=>change(v),'blue')));add(cols,c);return p});
+ function draw(old){
+  [Math.floor(n/100),Math.floor(n/10)%10,n%10].forEach((k,i)=>{const p=piles[i],had=p.children.length;p.innerHTML='';for(let j=0;j<k;j++)add(p,el('div',parts[i][1]+(old&&j>=had?' pop':'')))});
+  const a=Math.floor(n/100),b=Math.floor(n/10)%10,c=n%10;
+  eq.innerHTML=`${n} = ${a}×100 + ${b}×10 + ${c}`;
+  if(goal&&n===goal){note.innerHTML='🎉 Đúng rồi! Tí đã gom đủ '+goal+' xu.';goal=0}
+ }
+ function change(d){const x=n+d;if(x<0||x>999)return;
+  note.innerHTML=d===1&&n%10===9?'✨ Đủ 10 xu lẻ → đổi thành 1 thanh!':d===10&&Math.floor(n/10)%10===9?'✨ Đủ 10 thanh → đổi thành 1 rương!':d===-1&&n%10===0?'🔨 Hết xu lẻ → đập 1 thanh ra 10 xu.':'';
+  n=x;draw(true)}
+ add(m,cols,eq,note,row(btn('🎯 Thử thách gom xu',()=>{goal=rnd(105,399);n=0;draw();note.innerHTML=`Tí cần gom đúng <b>${goal}</b> xu. Bấm + ở từng cột!`},'yellow'),
+  btn('🔄 Đảo ngược chữ số',()=>{const s=String(n).padStart(3,'0'),r=+[...s].reverse().join('');note.innerHTML=`Vẫn là các chữ số ${[...s].join(', ')} nhưng đổi chỗ: ${n} thành <b>${r}</b>`;n=r;draw(true)})));
+ draw();
+},
+quiz(){const a=rnd(1,9),b=rnd(0,9),c=rnd(0,9);return rnd(0,1)?{q:`Số gồm ${a} trăm, ${b} chục, ${c} đơn vị là số nào?`,a:100*a+10*b+c,e:`${a}×100 + ${b}×10 + ${c} = ${100*a+10*b+c}`}:{q:`Trong số ${100*a+10*(b||4)+c}, chữ số ${b||4} ở hàng chục có giá trị bao nhiêu?`,a:10*(b||4),e:`Ở hàng chục nên bằng ${b||4} × 10`}}});
+
+/* 2. Cộng trừ: tổng, hiệu */
+L.push({icon:'⚖️',title:'Phép cộng và phép trừ',page:'tr. 14–21',color:'#ffd0d0',
+story:'Tí và bạn Bin chơi bi. Tí cũng thắc mắc: <b>bao giờ con đuổi kịp tuổi bố?</b>',
+essence:'<b>Chuyển</b> từ bạn này sang bạn kia thì <b>tổng không đổi</b>. <b>Cùng thêm</b> vào cả hai một số như nhau thì <b>hiệu không đổi</b>.',
+model(m){tabs(m,[['🔵 Chuyển bi',b=>{
+  let t=14,n=9;const wrap=el('div','row'),A=el('div','box'),B=el('div','box'),eq=el('div','eq'),note=el('div','note');add(wrap,A,B);
+  const draw=()=>{A.innerHTML=`<b>Tí: ${t}</b><div class="items" style="width:220px">${'<span>🔵</span>'.repeat(t)}</div>`;B.innerHTML=`<b>Bin: ${n}</b><div class="items" style="width:220px">${'<span>🔴</span>'.repeat(n)}</div>`;eq.textContent=`${t} + ${n} = ${t+n}`};
+  const act=(dt,dn,msg)=>{if(t+dt<0||n+dn<0||t+dt>30||n+dn>30)return;t+=dt;n+=dn;draw();note.innerHTML=msg;eq.classList.remove('pop');void eq.offsetWidth;eq.classList.add('pop')};
+  add(b,wrap,eq,note,row(btn('Tí cho Bin 1 viên ➡️',()=>act(-1,1,'Tí bớt 1, Bin thêm 1 → <b>tổng giữ nguyên</b>'),'blue'),btn('⬅️ Bin cho Tí 1 viên',()=>act(1,-1,'Chỉ đổi chủ, bi không mất đi → <b>tổng giữ nguyên</b>'),'blue')),
+   row(btn('Tí nhặt thêm 1 viên',()=>act(1,0,'Một số hạng thêm 1 → <b>tổng cũng thêm 1</b>')),btn('Bin làm rơi 1 viên',()=>act(0,-1,'Một số hạng bớt 1 → <b>tổng cũng bớt 1</b>'))));draw();
+ }],['🎂 Tuổi Tí và bố',b=>{
+  const box=el('div'),eq=el('div','eq'),note=el('div','note');
+  const draw=y=>{const ti=8+y,bo=36+y;box.innerHTML=[['Tí',ti,'#1f8ef0'],['Bố',bo,'#f5a623']].map(([n,v,c])=>`<div class="seg"><label>${n}: ${v} tuổi</label><div class="bar" style="width:${v/66*100}%"><span style="flex:1;background:${c}">${v}</span></div></div>`).join('');eq.textContent=`${bo} − ${ti} = 28`;note.innerHTML=y?`${y} năm sau: cả hai cùng thêm ${y} tuổi → bố <b>vẫn hơn Tí 28 tuổi</b>`:'Bấm + để thời gian trôi nhé'};
+  add(b,row(stepper('Số năm trôi qua',0,30,0,draw)),box,eq,note);draw(0);
+ }]])},
+quiz(){const x=rnd(12,40),y=rnd(12,40),k=rnd(2,9);return rnd(0,1)?{q:`Tí có ${x} viên bi, Bin có ${y} viên. Tí cho Bin ${k} viên. Cả hai bạn có bao nhiêu viên?`,a:x+y,e:`Chỉ chuyển từ bạn này sang bạn kia: ${x} + ${y} = ${x+y}`}:{q:`Bố hơn Tí ${x+10} tuổi. ${k} năm nữa bố hơn Tí bao nhiêu tuổi?`,a:x+10,e:'Cả hai cùng lớn thêm, hiệu không đổi.'}}});
+
+/* 3. Tính hợp lí */
+L.push({icon:'🚌',title:'Cộng, trừ: tính thật nhanh',page:'tr. 22–28',color:'#d5f5c8',
+story:'Tí đứng ở bến xe đếm ô tô. Đi ra hai đợt hay đi ra một lần thì kết quả có khác không?',
+essence:'<b>Trừ đi hai lần</b> cũng như <b>gộp lại rồi trừ một lần</b>: a − b − c = a − (b + c). Khi cộng, được đổi chỗ để <b>ghép cặp tròn trăm</b> cho dễ tính.',
+model(m){tabs(m,[['🚌 Bến xe',b=>{
+  const park=el('div','items'),eq=el('div','eq'),note=el('div','note');
+  const reset=()=>{park.innerHTML='<span>🚗</span>'.repeat(55);eq.textContent='55 xe trong bến';note.innerHTML='Chọn một cách xem nhé'};
+  const leave=async(from,to,id)=>{for(let i=from;i<to;i++){if(id!==token)return;park.children[i].classList.add('gone');await sleep(60)}};
+  add(b,park,eq,note,row(btn('▶ Cách 1: đi hai đợt',async()=>{const id=++token;reset();note.innerHTML='Đợt 1: 13 xe rời bến';await leave(0,13,id);if(id!==token)return;eq.textContent='55 − 13 = 42';await sleep(700);note.innerHTML='Đợt 2: thêm 16 xe rời bến';await leave(13,29,id);if(id===token)eq.textContent='55 − 13 − 16 = 26'},'blue'),
+   btn('▶ Cách 2: gộp lại',async()=>{const id=++token;reset();note.innerHTML='Gộp hai đợt: 13 + 16 = 29 xe';eq.textContent='13 + 16 = 29';await sleep(900);if(id!==token)return;for(let i=0;i<29;i++)park.children[i].classList.add('gone');await sleep(500);if(id===token){eq.textContent='55 − (13 + 16) = 26';note.innerHTML='Hai cách đều còn <b>26 xe</b>!'}},'green')));reset();
+ }],['🤝 Ghép đôi tròn trăm',b=>{
+  const cards=el('div','row'),eq=el('div','eq'),note=el('div','note');let first=null,sum=0,done=0;
+  const start=()=>{const x=rnd(11,44),y=rnd(51,89),ns=[x,y,100-x,100-y].sort(()=>Math.random()-.5);first=null;sum=0;done=0;cards.innerHTML='';eq.textContent=ns.join(' + ');note.innerHTML='Chạm hai thẻ cộng lại được <b>100</b>';
+   ns.forEach(v=>{const c=btn(v,()=>{if(!first){first={v,c};c.classList.add('on');return}if(first.c===c){c.classList.remove('on');first=null;return}
+     if(first.v+v===100){c.disabled=first.c.disabled=true;sum+=100;done++;note.innerHTML=`✔ ${first.v} + ${v} = 100`;eq.textContent=done===2?`100 + 100 = 200`:`100 + …`;if(done===2)note.innerHTML='🎉 Không cần đặt tính, ghép đôi là ra ngay!'}
+     else{note.innerHTML=`${first.v} + ${v} = ${first.v+v}, chưa tròn trăm`;first.c.classList.remove('on')}first=null},'');c.style.fontSize='30px';add(cards,c)})};
+  add(b,cards,eq,note,row(btn('🔁 Bộ số khác',start,'yellow')));start();
+ }]])},
+quiz(){const a=rnd(11,89),b=rnd(11,89);if(rnd(0,1))return{q:`Tính nhanh: ${a} + ${b} + ${100-a}`,a:100+b,e:`Ghép ${a} + ${100-a} = 100, rồi cộng ${b}.`};const n=rnd(60,99),x=rnd(11,25),y=rnd(11,25);return{q:`Kho có ${n} thùng. Lần đầu lấy ${x} thùng, lần sau lấy ${y} thùng. Còn mấy thùng?`,a:n-x-y,e:`${n} − (${x} + ${y}) = ${n-x-y}`}}});
+
+/* 4. Một phần mấy */
+L.push({icon:'🍬',title:'Một trong các phần bằng nhau',page:'tr. 29–36',color:'#ffd6f0',
+story:'Tí có một túi kẹo muốn chia cho các bạn, <b>bạn nào cũng bằng nhau</b>. Mỗi bạn được một phần.',
+essence:'<b>1/4 của một số</b> nghĩa là chia số đó thành <b>4 phần bằng nhau</b> rồi lấy 1 phần (làm phép chia). Biết 1 phần mà tìm cả số thì <b>nhân ngược lại</b>.',
+model(m){
+ let k=4,each=3;const plates=el('div','row'),bar=el('div','bar'),eq=el('div','eq'),note=el('div','note');
+ const setup=()=>{token++;plates.innerHTML='';bar.innerHTML='';for(let i=0;i<k;i++){add(plates,el('div','box',`<b>Bạn ${i+1}</b><div class="items" style="width:110px"></div>`));const s=el('span','','?');s.style.flex=1;add(bar,s)}eq.textContent=`${k*each} viên kẹo, chia ${k} phần`;note.innerHTML='Bấm ▶ để chia'};
+ const share=async()=>{setup();const id=token;for(let i=0;i<k*each;i++){if(id!==token)return;const p=plates.children[i%k].lastChild;add(p,el('span','pop','🍬'));bar.children[i%k].textContent=p.children.length;await sleep(Math.max(60,1400/(k*each)))}
+  if(id!==token)return;plates.children[0].classList.add('hi');bar.children[0].style.background='#ffd21f';eq.textContent=`1/${k} của ${k*each} là: ${k*each} : ${k} = ${each}`;note.innerHTML='Một phần tô vàng chính là <b>1/'+k+'</b>'};
+ const back=async()=>{setup();const id=token;eq.textContent=`1/${k} số kẹo là ${each} viên. Cả túi có?`;for(let i=0;i<k;i++){if(id!==token)return;plates.children[i].lastChild.innerHTML='<span class="pop">🍬</span>'.repeat(each);plates.children[i].classList.add('hi');bar.children[i].textContent=each;bar.children[i].style.background='#ffd21f';note.innerHTML=`Phần ${i+1}: đã có ${(i+1)*each} viên`;await sleep(650)}
+  if(id===token)eq.textContent=`Cả túi: ${each} × ${k} = ${each*k}`};
+ add(m,row(stepper('Số phần',2,7,k,v=>{k=v;setup()}),stepper('Mỗi phần',1,8,each,v=>{each=v;setup()})),plates,bar,eq,note,row(btn('▶ Chia kẹo',share,'blue'),btn('🔙 Biết 1 phần, tìm cả túi',back,'yellow')));setup();
+},
+quiz(){const k=rnd(2,7),e=rnd(2,9);return rnd(0,1)?{q:`Tí có ${k*e} sticker, tặng bạn 1/${k} số đó. Tí tặng mấy cái?`,a:e,e:`${k*e} : ${k} = ${e}`}:{q:`1/${k} số bi của Tí là ${e} viên. Tí có tất cả bao nhiêu viên?`,a:k*e,e:`${e} × ${k} = ${k*e}`}}});
+
+/* 5. Bảng nhân 6, 7 */
+L.push({icon:'🟩',title:'Bảng nhân, chia 6 và 7',page:'tr. 37–40',color:'#c9f0ff',
+story:'Tí xây tường bằng khối. Mỗi hàng có số khối bằng nhau. Xếp thêm một hàng thì được thêm bao nhiêu khối?',
+essence:'<b>Nhân là cộng nhiều hàng bằng nhau.</b> Quên 7×8 thì tách ra: 7×5 + 7×3. Xoay bức tường lại, số khối không đổi nên 7×8 = 8×7.',
+model(m){
+ let w=7,h=3,split=false,turn=false;const wall=el('div'),eq=el('div','eq'),note=el('div','note');
+ function draw(fresh){wall.innerHTML='';const R=turn?w:h,C=turn?h:w;
+  for(let r=0;r<R;r++){const line=el('div','row');line.style.cssText='gap:4px;margin:4px 0;flex-wrap:nowrap';for(let c=0;c<C;c++){const second=split&&(turn?c:r)>=5,s=el('div','sq'+(fresh&&r===R-1?' pop':''));s.style.background=second?'#f5a623':'#2fbf4a';add(line,s)}
+   add(line,el('b','',`<span style="display:inline-block;width:40px">${(r+1)*C}</span>`));add(wall,line)}
+  eq.textContent=split&&h>5?`${w}×${h} = ${w}×5 + ${w}×${h-5} = ${w*5} + ${w*(h-5)} = ${w*h}`:turn?`${h} × ${w} = ${w*h}`:`${w} × ${h} = ${w*h}`;
+  note.innerHTML=turn?`Đã xoay: ${w} hàng, mỗi hàng ${h} khối. Vẫn <b>${w*h}</b> khối.`:split&&h<=5?'Xây hơn 5 hàng rồi tách nhé':`${h} hàng, mỗi hàng ${w} khối. Chiều ngược lại: ${w*h} : ${w} = ${h}`;
+ }
+ const st=stepper('Số hàng',1,10,h,v=>{h=v;turn=false;draw(true)});
+ const six=btn('Bảng 6',()=>{w=6;six.classList.add('on');seven.classList.remove('on');draw()}),seven=btn('Bảng 7',()=>{w=7;seven.classList.add('on');six.classList.remove('on');draw()},'on');
+ add(m,row(six,seven,st),wall,eq,note,row(btn('✂️ Tách ở hàng 5',()=>{split=!split;turn=false;draw()},'yellow'),btn('🔄 Xoay tường',()=>{turn=!turn;draw()},'blue')));draw();
+},
+quiz(){const w=rnd(6,7),h=rnd(2,10);return rnd(0,1)?{q:`Tường có ${h} hàng, mỗi hàng ${w} khối. Có bao nhiêu khối?`,a:w*h,e:`${w} × ${h} = ${w*h}`}:{q:`Có ${w*h} khối, xếp mỗi hàng ${w} khối. Được mấy hàng?`,a:h,e:`${w*h} : ${w} = ${h}`}}});
+
+/* 6. Chia có dư */
+L.push({icon:'🚤',title:'Phép chia hết, chia có dư',page:'tr. 41–47',color:'#cfd8ff',
+story:'Lớp của Tí đi chơi thuyền. Thuyền <b>đủ chỗ mới chạy</b>. Có bạn nào phải đứng chờ trên bờ không?',
+essence:'Số dư là phần <b>không đủ để thành một nhóm nữa</b>, nên số dư <b>luôn nhỏ hơn số chia</b>. Đủ thêm một nhóm là nó thành thuyền mới ngay!',
+model(m){
+ let n=14,d=4;const shore=el('div','items'),water=el('div','water'),eq=el('div','eq'),note=el('div','note'),wheel=el('div','row');
+ const dv=()=>[Math.floor(n/d),n%d];
+ function finish(){const[q,r]=dv();eq.textContent=`${n} : ${d} = ${q}${r?` (dư ${r})`:''}`;
+  wheel.innerHTML='<b>Số dư có thể là:</b>'+Array.from({length:d},(_,i)=>`<span class="box${i===r?' hi':''}" style="min-width:48px">${i}</span>`).join('');
+  note.innerHTML=r?`${r} bạn còn trên bờ, thiếu ${d-r} bạn nữa mới đầy thuyền. Muốn chở hết cần <b>${q+1} thuyền</b>.`:`Vừa đủ, không ai phải chờ: <b>chia hết</b>.`}
+ function still(){token++;shore.innerHTML='';water.innerHTML='';const[q,r]=dv();for(let i=0;i<q;i++)add(water,el('div','boat full','🧒'.repeat(d)));shore.innerHTML='<span>🧒</span>'.repeat(r)||'<span>✅</span>';finish()}
+ async function play(){const id=++token;water.innerHTML='';shore.innerHTML='<span>🧒</span>'.repeat(n);eq.textContent=`${n} bạn, mỗi thuyền ${d} chỗ`;note.innerHTML='Các bạn đang lên thuyền…';wheel.innerHTML='';
+  let left=n;while(left>=d){const boat=el('div','boat pop','<span class="slot"></span>'.repeat(d));add(water,boat);for(let i=0;i<d;i++){await sleep(Math.max(90,260-n*5));if(id!==token)return;shore.lastChild.remove();boat.children[i].textContent='🧒';left--}boat.classList.add('full')}
+  if(!left)shore.innerHTML='<span>✅</span>';finish()}
+ const sn=stepper('Số bạn',1,30,n,v=>{n=v;still()});
+ add(m,row(sn,stepper('Chỗ mỗi thuyền',2,6,d,v=>{d=v;still()})),el('b','','🏖️ Trên bờ'),shore,water,eq,wheel,note,row(btn('▶ Lên thuyền',play,'blue'),btn('➕ Thêm 1 bạn đến',()=>{if(n<30){n++;sn.set(n);still()}},'yellow')));still();
+},
+quiz(){const d=rnd(3,7),q=rnd(2,8),r=rnd(1,d-1),n=d*q+r;return rnd(0,1)?{q:`${n} bạn đi thuyền, mỗi thuyền ${d} bạn. Đầy các thuyền rồi còn dư mấy bạn?`,a:r,e:`${n} : ${d} = ${q} (dư ${r})`}:{q:`${n} bạn đi thuyền, mỗi thuyền chở nhiều nhất ${d} bạn. Cần ít nhất mấy thuyền để chở hết?`,a:q+1,e:`${q} thuyền đầy, còn ${r} bạn cần thêm 1 thuyền.`}}});
+
+/* 7. Gấp lên nhiều lần */
+L.push({icon:'🚀',title:'Gấp một số lên nhiều lần',page:'tr. 48–55',color:'#ffe0c2',
+story:'Tí có một ít thẻ siêu nhân. Anh họ nói: "Anh có <b>gấp 3 lần</b> em!" Thế có giống "anh hơn em 3 thẻ" không nhỉ?',
+essence:'<b>Gấp lên k lần</b> là lấy cả đoạn đó <b>chép ra k lần</b> (nhân). <b>Thêm k</b> chỉ dài thêm một chút (cộng). Sơ đồ đoạn thẳng giúp Tí nhìn ra ngay.',
+model(m){tabs(m,[['📏 Gấp hay thêm?',b=>{
+  let a=4,k=3;const box=el('div'),eq=el('div','eq'),note=el('div','note');
+  const line=(label,parts)=>`<div class="seg"><label>${label}</label><div class="bar" style="width:${parts.reduce((s,p)=>s+p[0],0)/(Math.max(a*k,a+k))*100}%">${parts.map(p=>`<span style="flex:${p[0]};background:${p[1]}">${p[0]}</span>`).join('')}</div></div>`;
+  const draw=(times=1,plus=false)=>{box.innerHTML=line(`Tí: ${a} thẻ`,[[a,'#1f8ef0']])+line(`Gấp ${k} lần`,Array.from({length:times},()=>[a,'#2fbf4a']))+(plus?line(`Thêm ${k} thẻ`,[[a,'#1f8ef0'],[k,'#f5a623']]):'')};
+  const play=async()=>{const id=++token;for(let i=1;i<=k;i++){if(id!==token)return;draw(i);eq.textContent=Array(i).fill(a).join(' + ')+` = ${a*i}`;await sleep(700)}if(id!==token)return;draw(k,true);eq.textContent=`Gấp: ${a} × ${k} = ${a*k}   ·   Thêm: ${a} + ${k} = ${a+k}`;note.innerHTML='Khác hẳn nhau nhé!'};
+  const reset=()=>{token++;draw();eq.textContent=`${a} thẻ gấp ${k} lần là?`;note.innerHTML='Đoán trước rồi bấm ▶'};
+  add(b,row(stepper('Thẻ của Tí',1,9,a,v=>{a=v;reset()}),stepper('Số lần',2,6,k,v=>{k=v;reset()})),box,eq,note,row(btn('▶ Xem',play,'blue')));reset();
+ }],['🧩 Biết tổng, tìm hai số',b=>{
+  let k=5,one=8;const box=el('div'),eq=el('div','eq'),note=el('div','note');
+  const draw=show=>{const cell=c=>`<span style="flex:1;background:${c}">${show?one:'?'}</span>`;box.innerHTML=`<div class="seg"><label>Số bé: 1 phần</label><div class="bar" style="width:${100/k}%">${cell('#1f8ef0')}</div></div><div class="seg"><label>Số lớn: ${k} phần</label><div class="bar">${cell('#2fbf4a').repeat(k)}</div></div><p class="note">Cả hai cộng lại: <b>${one*(k+1)}</b></p>`};
+  const reset=()=>{token++;draw(false);eq.textContent=`Số lớn gấp ${k} lần số bé. Tổng là ${one*(k+1)}.`;note.innerHTML='Đếm xem có tất cả mấy ô bằng nhau?'};
+  const play=async()=>{const id=++token;reset();token=id;eq.textContent=`Tất cả: 1 + ${k} = ${k+1} phần`;await sleep(1300);if(id!==token)return;eq.textContent=`Mỗi phần: ${one*(k+1)} : ${k+1} = ${one}`;draw(true);await sleep(1500);if(id===token){eq.textContent=`Số bé ${one}, số lớn ${one} × ${k} = ${one*k}`;note.innerHTML='🎉 Chia tổng cho <b>số phần</b> là ra!'}};
+  add(b,row(stepper('Gấp mấy lần',2,6,k,v=>{k=v;reset()}),stepper('(Bí mật) mỗi phần',2,9,one,v=>{one=v;reset()})),box,eq,note,row(btn('▶ Giải từng bước',play,'blue')));reset();
+ }]])},
+quiz(){const a=rnd(2,9),k=rnd(2,6);return rnd(0,1)?{q:`Tí có ${a} thẻ, anh có gấp ${k} lần. Anh có bao nhiêu thẻ?`,a:a*k,e:`${a} × ${k} = ${a*k}`}:{q:`Hai bạn có ${a*(k+1)} viên bi. Bin có gấp ${k} lần Tí. Tí có mấy viên?`,a:a,e:`${k+1} phần bằng nhau: ${a*(k+1)} : ${k+1} = ${a}`}}});
+
+/* 8. Giảm đi nhiều lần */
+L.push({icon:'✂️',title:'Giảm đi một số lần',page:'tr. 56–62',color:'#e5d4ff',
+story:'Tí có thanh kẹo dài. "Giảm <b>đi 4 lần</b>" và "bớt <b>đi 4</b> cm" khác nhau thế nào? Còn cỗ máy bí ẩn kia nữa!',
+essence:'<b>Giảm k lần</b> là chia thành k phần bằng nhau, <b>giữ lại 1 phần</b>. Muốn tìm số ban đầu thì <b>đi ngược lại</b>: trừ thành cộng, chia thành nhân.',
+model(m){tabs(m,[['🍫 Cắt thanh kẹo',b=>{
+  let k=4,one=4;const box=el('div'),eq=el('div','eq'),note=el('div','note');
+  const draw=cut=>{const L=k*one;box.innerHTML=`<div class="seg"><label>Thanh kẹo ${L} cm</label><div class="bar">${cut?Array.from({length:k},(_,i)=>`<span class="pop" style="flex:1;background:${i?'#e8e8e8':'#c98b4a'}">${one}</span>`).join(''):`<span style="flex:1;background:#c98b4a">${L}</span>`}</div></div>`+(cut?`<div class="seg"><label>Giảm đi ${k} lần</label><div class="bar" style="width:${100/k}%"><span style="flex:1;background:#c98b4a">${one}</span></div></div><div class="seg"><label>Bớt đi ${k} cm</label><div class="bar" style="width:${(L-k)/L*100}%"><span style="flex:1;background:#f5a623">${L-k}</span></div></div>`:'')};
+  const reset=()=>{token++;draw(false);eq.textContent=`${k*one} cm giảm đi ${k} lần?`;note.innerHTML='Đoán trước rồi bấm ✂️'};
+  add(b,row(stepper('Số lần',2,6,k,v=>{k=v;reset()}),stepper('Mỗi đoạn (cm)',2,6,one,v=>{one=v;reset()})),box,eq,note,row(btn('✂️ Cắt',()=>{draw(true);eq.textContent=`Giảm: ${k*one} : ${k} = ${one}   ·   Bớt: ${k*one} − ${k} = ${k*one-k}`;note.innerHTML='Giảm <b>lần</b> thì chia, bớt <b>đi</b> thì trừ.'},'blue')));reset();
+ }],['⚙️ Máy đi ngược',b=>{
+  let k,s,end,start;const mc=el('div','machine'),eq=el('div','eq'),note=el('div','note');
+  const mk=()=>{token++;k=rnd(3,7);s=rnd(2,9);const mid=rnd(s+2,12);start=mid*k;end=mid-s;mc.innerHTML=`<span class="v">?</span><span class="m">: ${k}</span><span class="v">?</span><span class="m">− ${s}</span><span class="v lit">${end}</span>`;eq.textContent=`Một số giảm ${k} lần rồi trừ ${s} thì được ${end}.`;note.innerHTML='Số bí mật là số nào? Đi ngược từ cuối!'};
+  const rev=async()=>{const id=++token,v=mc.querySelectorAll('.v'),ms=mc.querySelectorAll('.m');ms[1].textContent=`⬅ + ${s}`;ms[1].style.background='#ffd21f';note.innerHTML='Lúc đi là trừ, quay về thì <b>cộng</b>';await sleep(900);if(id!==token)return;v[1].textContent=end+s;v[1].classList.add('lit','pop');await sleep(1100);if(id!==token)return;ms[0].textContent=`⬅ × ${k}`;ms[0].style.background='#ffd21f';note.innerHTML='Lúc đi là chia, quay về thì <b>nhân</b>';await sleep(900);if(id!==token)return;v[0].textContent=start;v[0].classList.add('lit','pop');eq.textContent=`(${end} + ${s}) × ${k} = ${start}`};
+  add(b,mc,eq,note,row(btn('◀ Chạy ngược máy',rev,'blue'),btn('🎲 Số khác',mk,'yellow')));mk();
+ }]])},
+quiz(){const k=rnd(2,7),e=rnd(3,9),s=rnd(1,e-1);return rnd(0,1)?{q:`Sợi dây ${k*e} cm, giảm đi ${k} lần thì còn mấy cm?`,a:e,e:`${k*e} : ${k} = ${e}`}:{q:`Một số giảm ${k} lần rồi trừ ${s} thì được ${e-s}. Số đó là?`,a:k*e,e:`Đi ngược: ${e-s} + ${s} = ${e}, rồi ${e} × ${k} = ${k*e}`}}});
+
+/* 9. Biểu thức */
+L.push({icon:'🏭',title:'Tính giá trị của biểu thức',page:'tr. 63–68',color:'#d8f0e0',
+story:'Tí làm quản đốc nhà máy tính toán. Bấm sai thứ tự là máy <b>kẹt</b>! Tí chọn phép nào chạy trước?',
+essence:'Thứ tự: <b>trong ngoặc trước</b>, rồi <b>nhân chia</b>, cuối cùng <b>cộng trừ</b>. Cùng một bậc thì làm <b>từ trái sang phải</b>.',
+model(m){
+ const list=['635−312+59','24:6×(2+5)','24+6×9','7×8−42:6','100−(36+14)×2','50−20−10','36:(3+3)×5'];let idx=0,t;
+ const ex=el('div','expr'),eq=el('div','eq'),note=el('div','note'),hist=el('div','note');
+ const prec=o=>o==='×'||o===':'?2:o==='+'||o==='−'?1:0;
+ const calc=(a,o,b)=>o==='+'?a+b:o==='−'?a-b:o==='×'?a*b:a/b;
+ function inParen(i){let depth=0;for(let j=0;j<i;j++)depth+=t[j]==='('?1:t[j]===')'?-1:0;return depth>0}
+ function load(){token++;t=list[idx%list.length].match(/\d+|[()+−×:]/g).map(x=>/\d/.test(x)?+x:x);eq.textContent=list[idx%list.length];hist.innerHTML='';note.innerHTML='Chạm vào <b>dấu phép tính</b> cần làm trước';draw()}
+ function draw(){ex.innerHTML='';t.forEach((x,i)=>{if(typeof x==='number'||x==='('||x===')')add(ex,el('span','pop',x));else add(ex,btn(x,()=>tap(i,ex)))});if(t.length===1){note.innerHTML='🎉 Máy chạy trơn tru! Kết quả là <b>'+t[0]+'</b>';eq.textContent+=' = '+t[0]}}
+ function tap(i){const op=t[i],L=t[i-2],R=t[i+2];
+  let why='';if(t.includes('(')&&!inParen(i))why='Còn <b>ngoặc</b> chưa làm kìa!';else if(prec(op)===1&&prec(R)===2||prec(op)===1&&prec(L)===2)why='<b>Nhân chia</b> phải làm trước cộng trừ.';else if(prec(L)>=prec(op))why='Cùng bậc thì làm <b>từ trái sang phải</b>.';else if(prec(R)>prec(op))why='<b>Nhân chia</b> phải làm trước cộng trừ.';
+  if(why){note.innerHTML='🚫 Máy kẹt! '+why;ex.classList.remove('bad');void ex.offsetWidth;ex.classList.add('bad');return}
+  const a=t[i-1],b=t[i+1],v=calc(a,op,b);hist.innerHTML+=`<div>${a} ${op} ${b} = ${v}</div>`;t.splice(i-1,3,v);const p=i-2;if(t[p]==='('&&t[p+2]===')')t.splice(p,3,v);note.innerHTML='✔ Đúng thứ tự';draw()}
+ add(m,ex,note,hist,eq,row(btn('➡️ Biểu thức khác',()=>{idx++;load()},'yellow'),btn('↺ Làm lại',load)));load();
+},
+quiz(){const a=rnd(2,9),b=rnd(2,9),c=rnd(2,9);return[{q:`${a} + ${b} × ${c} = ?`,a:a+b*c,e:`Nhân trước: ${b} × ${c} = ${b*c}, rồi cộng ${a}.`},{q:`(${a} + ${b}) × ${c} = ?`,a:(a+b)*c,e:`Ngoặc trước: ${a+b} × ${c}`},{q:`${90} − ${b*c} : ${c} = ?`,a:90-b,e:`Chia trước: ${b*c} : ${c} = ${b}`}][rnd(0,2)]}});
+
+/* ===================== KHUNG TRANG ===================== */
+let stars={};try{stars=JSON.parse(localStorage.tihieu||'{}')}catch(e){}
+const saveStars=()=>{try{localStorage.tihieu=JSON.stringify(stars)}catch(e){}};
+function quiz(box,i){
+ let item,typed='',streak=0,solved=false;const q=el('div','note'),ans=el('div','ans','?'),fb=el('div','note'),pad=el('div','pad'),dots=el('div','eq');
+ const show=()=>{dots.textContent='⭐'.repeat(streak)+'☆'.repeat(Math.max(0,3-streak))};
+ const next=()=>{item=L[i].quiz();typed='';solved=false;q.innerHTML=`<b>${item.q}</b>`;ans.textContent='?';fb.innerHTML='';show()};
+ const key=k=>{if(solved){return}if(k==='⌫')typed=typed.slice(0,-1);else if(k==='✓'){if(!typed)return;
+    if(+typed===item.a){solved=true;streak++;fb.innerHTML='✅ Đúng rồi! '+item.e;show();if(streak===3){stars[i]=1;saveStars();fb.innerHTML+='<br>🏆 <b>Tí đã hiểu bài này!</b>'}const id=token;setTimeout(()=>{if(id===token||document.body.contains(q)){if(streak>=3)streak=0;next()}},2600)}
+    else{streak=0;show();fb.innerHTML='Chưa đúng. Gợi ý: '+item.e.split('=')[0]+'… Tí xem lại mô hình ở trên nhé.';ans.classList.remove('bad');void ans.offsetWidth;ans.classList.add('bad');typed=''}}
+   else if(typed.length<4)typed+=k;ans.textContent=typed||'?'};
+ ['1','2','3','4','5','⌫','6','7','8','9','0','✓'].forEach(k=>add(pad,btn(k,()=>key(k),k==='✓'?'green':'')));
+ add(box,q,row(ans,btn('🔊',()=>speak(item.q))),pad,fb,dots);next();
+}
+function home(){
+ const a=$('#app');a.innerHTML=`<div class="say">${TI}<div class="bubble"><h1>Tí hiểu Toán</h1>Toán 3, Quyển 1. Chọn một bài, <b>nghịch mô hình</b> để hiểu vì sao, rồi thử sức. Đúng liền 3 câu là được cúp!</div></div>`;
+ const g=el('div','grid');g.style.marginTop='18px';
+ L.forEach((l,i)=>{const b=btn(`<i>${l.icon} ${stars[i]?'🏆':''}</i>Bài ${i+1}. ${l.title}<small>${l.page}</small>`,()=>location.hash='bai'+(i+1),'tile');b.style.background=l.color;add(g,b)});
+ add(a,g);
+}
+function lesson(i){
+ const l=L[i],a=$('#app');a.innerHTML='';
+ add(a,row(btn('⬅ Các bài',()=>location.hash=''),el('h1','',`${l.icon} Bài ${i+1}. ${l.title}`)));
+ const s=el('div','say',`${TI}<div class="bubble">${l.story} </div>`);add($('.bubble',s),btn('🔊 Đọc',()=>speak($('.bubble',s).textContent.replace('🔊 Đọc',''))));add(a,s);
+ const m=el('div','card','<h2>🕹️ Nghịch thử</h2>');add(a,m);l.model(m);
+ add(a,el('div','card essence',`<h2>💡 Bản chất</h2>${l.essence}`));
+ const t=el('div','card','<h2>✏️ Tí thử nhé</h2>');add(a,t);quiz(t,i);
+ add(a,row(btn('⬅ Các bài',()=>location.hash=''),...(i<L.length-1?[btn('Bài tiếp ➡',()=>location.hash='bai'+(i+2),'green')]:[])));
+}
+function route(){token++;try{speechSynthesis.cancel()}catch(e){}const m=location.hash.match(/bai(\d)/);m&&L[m[1]-1]?lesson(m[1]-1):home();scrollTo(0,0)}
+addEventListener('hashchange',route);route();
+</script>
+</body>
+</html>
